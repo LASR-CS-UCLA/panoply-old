@@ -326,7 +326,7 @@ void commandLoop(int sockfd) {
 	}
 	
 	if(i==1024) break;
-	ping
+	//	ping
 	
 	
 	break;
