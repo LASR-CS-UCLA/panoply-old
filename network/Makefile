@@ -12,6 +12,8 @@ TARGETS = Network.class \
 	  NetworkUtils.class \
 	  LivenessManager.class \
 	  PingPolicy.class \
+	  JoinManager.class \
+
 
 PROJECT_DIR = ../
 

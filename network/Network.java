@@ -149,7 +149,8 @@ public class Network implements Serializable {
     static public Network readIn(String netdesc) {
 	NetworkParser np = new NetworkParser(netdesc);
 	Network newnet = np.parse();
-	if(newnet.networkname == null) return null;
+	if(newnet.networkname == null) return null; //don't allow null names
+	if(newnet.networkname.length() == 0) return null; //don't allow 0-length names
 	return newnet;
     }
     

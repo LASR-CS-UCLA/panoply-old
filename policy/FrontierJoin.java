@@ -6,7 +6,6 @@ import panoply.network.*;
 import panoply.discovery.*;
 import panoply.client.*;
 import panoply.sphere.*;
-
 import panoply.log.*;
 
 /**
@@ -88,6 +87,15 @@ public class FrontierJoin extends Policy {
 	    
 	    SphereLog.flush();
 	    System.out.println("Joining network " + netdesc.networkName() + " conn " + stats[0] + " tried " + stats[1]);
+	    
+	    for(i = 0; i<spheres.size(); i++) {
+		netdesc = ((SphereHandle) (spheres.elementAt(i))).getNetwork();
+		stats = (int[]) SphereLog.get(netdesc.getMAC());
+		//find the first network that we've not seen before
+		if(stats!=null) System.out.println(netdesc.networkName() + " connected " + stats[0] + " tried " + stats[1]);
+		
+	    }
+	    
 	    return net;
 	    
 

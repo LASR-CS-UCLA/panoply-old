@@ -24,6 +24,7 @@ pthread_t pcapThread;
 pthread_t streamerThread;
 pthread_t hopperThread;
 pthread_t pingThread;
+pthread_t dhcpThread;
 
 /* command stuff */
 void *commandStart();
@@ -44,7 +45,7 @@ extern pthread_cond_t  cmd_pcap_cond;
 extern pthread_mutex_t hop_mutex;
 extern pthread_mutex_t pcap_mutex;
 extern pthread_mutex_t ping_mutex;
-
+extern pthread_mutex_t dhcp_mutex;
 /* pcap stuff */
 void *pcapStart();
 void *pcapDoLoop();
@@ -55,6 +56,10 @@ void got_packet(unsigned char *args,
 /* ping liveness detection */
 void *pingAnalysis (void *);
 void checkAndStopPing();
+
+/* run command method */
+void *runCommand(void *);
+void *cmdCleanup(void *);
 
 /* hopper stuff */ /* MAKE MORE EFFICIENT!!! */
 void *hop();

@@ -14,6 +14,7 @@ public class SphereManager {
     protected Vector connectedSpheres;
     protected SphereHandle physicalSphere; //our neighborhood network
 
+
     public SphereManager() {
 	localSpheres = new Vector();
 	homeSpheres = new Vector();

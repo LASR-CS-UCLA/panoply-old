@@ -55,10 +55,10 @@ public class LivenessManager implements Runnable {
 	    //start the pinger
 	    netcon.getOutputStream().write(pingcmd.getBytes());
 	    
-	    long t1=0, t2=0;
+	    long t1 = 0, t2 = 0;
 	    cbuf = new byte[1500];
-	    int bytesread =0;
-	    long diff =0;
+	    int bytesread = 0;
+	    long diff = 0;
 	    
 	    do {
 		t2 = (new Date()).getTime();
@@ -90,7 +90,9 @@ public class LivenessManager implements Runnable {
 	return;
     }
 
-    
+    public void kill() {
+	die = true;
+    }
     
 
 

@@ -99,14 +99,15 @@ void *pingAnalysis(void *cmd) {
   source.sin_family = AF_INET;
   preload = 1;
 
-  fprintf(stderr,"read string %s\n",command);
+  fprintf(stderr,"debug: cmd string %s\n",cmd);
+  fprintf(stderr,"debug: command string %s\n",command);
   fflush(stderr);
   //parse the arguments
   for(i = 1;i<1024; i++) {
 
-    fprintf(stderr,"parsed char %c\n",command[i]);
-      fflush(stderr);
-
+    fprintf(stderr,"parsed char %c %d\n",command[i], (int) command[i]);
+    fflush(stderr);
+    
       switch (command[i]) {
 	
       case '|': //end of the command;

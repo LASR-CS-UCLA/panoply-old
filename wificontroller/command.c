@@ -37,6 +37,7 @@ pthread_cond_t stop_hop_cond = PTHREAD_COND_INITIALIZER;
 
 pthread_mutex_t hop_mutex = PTHREAD_MUTEX_INITIALIZER;
 
+pthread_mutex_t dhcp_mutex = PTHREAD_MUTEX_INITIALIZER;
 
 
 void *commandStart() {
@@ -70,6 +71,7 @@ void commandLoop(int sockfd) {
   char cmd[1024];
   char args[1024];
   char *command;
+  char *commandcopy;
   struct sockaddr panoplyClient;
 
   struct sockaddr_in cliadr;
@@ -213,8 +215,11 @@ void commandLoop(int sockfd) {
       case 's':
 	checkAndStopPing();
 	memset(cmd,0,1024);
-	sprintf(cmd,"/usr/bin/killall dhclient"); 
-	system(cmd);
+	if(dhcpThread != 0) {
+	  pthread_cancel(dhcpThread);
+	  pthread_join(dhcpThread,NULL);
+	  dhcpThread = 0;
+	}
 	
 	printf("Got start command\n");
 	stopped_hop = stopped_pcap = 0;
@@ -276,6 +281,12 @@ void commandLoop(int sockfd) {
       case 'j'://join a network
 	//lock the stop mutex
 	checkAndStopPing();
+	if(dhcpThread != 0) {
+	pthread_cancel(dhcpThread);
+	pthread_join(dhcpThread,NULL);
+	dhcpThread = 0;
+	}
+
 	if(!stopped_hop) {
 	  if (pthread_mutex_lock(&stop_hop_mutex) != 0) {
 	    printf("Error locking on stophop\n");
@@ -333,7 +344,10 @@ void commandLoop(int sockfd) {
 	}
 	
 	if(i==1024) break;
-	if(pthread_create(&pingThread, NULL, pingAnalysis, (void *) command));
+	commandcopy = calloc(sizeof(char),i+2);
+	strncpy(commandcopy,command,i+1);
+	commandcopy[i+1] = '\0';
+	if(pthread_create(&pingThread, NULL, pingAnalysis, (void *) commandcopy));
 	
 	
 	break;
@@ -700,13 +714,26 @@ if(setwepkey)
   if(!setip) {
     cmd = malloc(1024);
     memset(cmd,0,1024);
-    sprintf(cmd,"/sbin/dhclient %s",dev); 
+    sprintf(cmd,"/bin/rm /var/lib/dhcp/dhclient.leases"); 
     system(cmd);
-    free(cmd);
+    memset(cmd,0,1024);
+    sprintf(cmd,"/sbin/dhclient %s",dev); 
+    if(pthread_create(&dhcpThread,NULL,runCommand,cmd) != 0) {
+      printf("Error creating dhcp thread\n");
+    }
+    
   }
   return;
   
 }
 
+void *runCommand(void *cmd) {
+  pthread_cleanup_push(cmdCleanup,cmd);
+  system((char *) cmd);
+  pthread_exit(0);
+}
 
-
+void *cmdCleanup(void *cmd) {
+  free(cmd);
+  return NULL;
+}

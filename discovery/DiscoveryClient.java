@@ -108,6 +108,10 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 	//sn.addListener(this);
 	byte cbuf[] = new byte[1500];
 	String wlconfigstr;
+	JoinManager jm = null;
+	Thread jmt = null; //join manager thread
+	LivenessManager lm = null;
+	Thread lmt = null; //liveness manager thread
 	//(new Thread(sn)).start();
 	try {
 	    Socket sock = new Socket("127.0.0.1",10011);
@@ -156,12 +160,16 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 		    join = false;
 		    joined = true;
 		    sphereMgr.disconnect();
+		    jm = new JoinManager(sphereMgr, localSphereHandle);
+		    jmt = new Thread(jm);
+		    jmt.start();
+		    
 		}
 
 		if((stop || joined) && !die && !join && sphereMgr.isConnected()) {
-		    LivenessManager lm = new LivenessManager(sock,localSphereHandle,sphereMgr);
-		    Thread t = new Thread(lm);
-		    t.start();
+		    lm = new LivenessManager(sock,localSphereHandle,sphereMgr);
+		    lmt = new Thread(lm);
+		    lmt.start();
 		    while((stop || joined) && !die && !join && sphereMgr.isConnected()) {
 			try {
 			    Thread.sleep(500);
@@ -172,6 +180,11 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 		
 		//System.out.println("Checking for network join.");
 		if(!die && !stop && !joined && !join) {
+		    if(lm != null) {
+			lm.kill();
+			lmt.join();
+		    }
+		    
 		    sock.getOutputStream().write("c".getBytes()); //cancel ping
 		    sock.getOutputStream().flush();
 		    Thread.sleep(500);

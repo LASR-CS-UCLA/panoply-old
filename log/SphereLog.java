@@ -45,6 +45,7 @@ public class SphereLog {
     //a static service class, we'd never get instantiated.
 
     public static void put(Object k, Object v) {
+	sphereTable.remove(k);
 	sphereTable.put(k,v);
     }
 
