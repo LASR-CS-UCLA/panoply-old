@@ -8,7 +8,7 @@ all:: local
 local:: $(TARGETS)
 
 cleanlocal::
-	rm -f *.class 
+	rm -f *.class *~ 
 
 clean:: cleanlocal
 	@for dir in $(SUBDIRS) $(CLEAN_ONLY_SUBDIRS); do \
