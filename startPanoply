@@ -1,0 +1,6 @@
+#!/bin/bash
+PANOPLY_HOME=/home/kfe/panoply
+gnome-sudo -- $PANOPLY_HOME/wificontroller/wfcontroller.sh  >& /dev/null &
+sleep 1
+java panoply.client.PanoplyClient 
+#nice -n -15 java panoply.client.PanoplyClient 
