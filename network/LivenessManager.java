@@ -41,11 +41,7 @@ public class LivenessManager implements Runnable {
 	try {
 	    InputStream ist = netcon.getInputStream();
 	    System.out.println("Connected to local network.");
-	    bytesavailable = ist.available();
-	    while(bytesavailable > 0) { //flush socket buffer
-		ist.read(cbuf,0,bytesavailable > 1500 ? 1500 : bytesavailable);
-		bytesavailable = ist.available();
-	    }
+	    ist.skip(ist.available());
 	    
 	    
 	    //generate ping command to network controller
