@@ -61,6 +61,14 @@ public class Network implements Serializable {
     public InetAddress getGateway() {
 	return gateway;
     }
+    
+    public boolean networkEquals(Object o) {
+	Network n = (Network) o;
+	if((n.gateway!=null) && gateway!=null)
+	    return gateway.equals(n.gateway);
+	else if((n.gateway == null) && gateway==null) return true;
+	else return false;
+    }
 
     public boolean equals(Object o) {
 	Network n = (Network) o;
