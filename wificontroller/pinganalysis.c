@@ -99,14 +99,10 @@ void *pingAnalysis(void *cmd) {
   source.sin_family = AF_INET;
   preload = 1;
 
-  fprintf(stderr,"debug: cmd string %s\n",cmd);
-  fprintf(stderr,"debug: command string %s\n",command);
-  fflush(stderr);
+
   //parse the arguments
   for(i = 1;i<1024; i++) {
 
-    fprintf(stderr,"parsed char %c %d\n",command[i], (int) command[i]);
-    fflush(stderr);
     
       switch (command[i]) {
 	
@@ -121,8 +117,7 @@ void *pingAnalysis(void *cmd) {
 	length = (j-i)+1; //j points at the last character
 	ip = malloc(sizeof(char)*(length+1));
 	strncpy(ip,command+i,length);
-	fprintf(stderr,"found ip %s\n",ip);
-	fflush(stderr);
+
 	ip[length] = '\0';
 	setip = 1;
 	i = j+1; //move pointer to comma
@@ -138,8 +133,6 @@ void *pingAnalysis(void *cmd) {
 	strncpy(intervalstr,command+i,length);
 	intervalstr[length] = '\0';
 	interval = atoi(intervalstr);
-	fprintf(stderr,"found interval %d\n",interval);
-	fflush(stderr);
 	setinterval = 1;
 	i = j+1; //move pointer to comma
 	break;
@@ -251,7 +244,7 @@ void pingCleanup() {
 void checkAndStopPing() {
   //check if thread is live, and if so, stop it.
   if(pingThread != 0) { 
-    fprintf(stderr,"canceling pingThread\n");
+    //fprintf(stderr,"canceling pingThread\n");
     pthread_cancel(pingThread);
     //sigexit(1);
     pthread_join(pingThread,NULL);

@@ -87,18 +87,18 @@ void commandLoop(int sockfd) {
 
   bzero(&panoplyClient, sizeof(panoplyClient));
 
-  printf("-- Command listener started and listening!\n");
+  //  printf("-- Command listener started and listening!\n");
   
   newsockfd = accept(sockfd, (struct sockaddr *) &cliadr, &clilen);
 
   if(newsockfd == -1) printf("Error accepting incoming connection.\n");
-  else printf("Got incoming connection.\n");
+  //  else printf("Got incoming connection.\n");
   for ( ; ; ) {
     memset(command,0,1024);
     /* get the command */
     n = read(newsockfd, command, 1024);
     if(n==0) exit(1);
-    printf("-- Read command %s of length %d\n", command,n);
+    //    printf("-- Read command %s of length %d\n", command,n);
     
     /* do some error checking */
     if (((struct sockaddr_in *) &cliadr)->sin_addr.s_addr != localH.s_addr) {
@@ -130,7 +130,7 @@ void commandLoop(int sockfd) {
       sprintf(cmd,"/usr/bin/killall dhclient"); 
       system(cmd);
 
-      printf("Got start command\n");
+      //printf("Got start command\n");
       stopped_hop = stopped_pcap = 0;
       
       if (pthread_create(&hopperThread, NULL, hop, NULL) != 0) {
@@ -221,7 +221,7 @@ void commandLoop(int sockfd) {
 	  dhcpThread = 0;
 	}
 	
-	printf("Got start command\n");
+	//printf("Got start command\n");
 	stopped_hop = stopped_pcap = 0;
 	
 	if (pthread_create(&hopperThread, NULL, hop, NULL) != 0) {
@@ -245,7 +245,7 @@ void commandLoop(int sockfd) {
 	
 	break;
     case 'x':
-      printf("Got Stop command\n");
+      //printf("Got Stop command\n");
 
 	if (pthread_mutex_lock(&stop_hop_mutex) != 0) {
 	  printf("Error locking on stophop\n");
@@ -354,7 +354,7 @@ void commandLoop(int sockfd) {
 
 
       case 'q':
-      printf("Got command q... quiting\n");
+	//printf("Got command q... quiting\n");
       checkAndStopPing();
       if (pthread_mutex_lock(&stop_hop_mutex) != 0) {
         printf("Error locking on stophop\n");
@@ -367,7 +367,7 @@ void commandLoop(int sockfd) {
         exit(1);
       }   
 
-      printf("Now quitting\n");
+      //printf("Now quitting\n");
       if (pthread_mutex_lock(&cmd_pcap_mutex) != 0) {
         printf("Error locking command pcap mutext\n");
         exit(1);
@@ -456,11 +456,11 @@ void configureCard(char *device, char *args) {
 	if(args[j]==',') {j--; break;} //find the end of the essid
       }
       length = (j-i)+1; //j points at the last character
-      printf("Found essid of length %d.\n",length);
+      //printf("Found essid of length %d.\n",length);
       essid = malloc(sizeof(char)*(length+1));
       strncpy(essid,args+i,length);
       essid[length] = '\0';
-      printf("essid: %s\n",essid);
+      //printf("essid: %s\n",essid);
       setessid = 1; //we set the essid
       
       i = j+1; //move pointer to comma 
@@ -473,8 +473,8 @@ void configureCard(char *device, char *args) {
       }
       
       length = (j-i)+1; //set length of wepkey
-      printf("Found wepkey of length %d (%d bits).\n",length,((length)/2)*8);
-      printf("...assuming hex\n");
+      //printf("Found wepkey of length %d (%d bits).\n",length,((length)/2)*8);
+      //printf("...assuming hex\n");
 
       wepkey = malloc(sizeof(char)*(length+2)/2); //allocate memory for key
       hexkeybyte = malloc(sizeof(char)*3); //scratch space for byte calc
@@ -487,7 +487,7 @@ void configureCard(char *device, char *args) {
       free(hexkeybyte);
 
       wepkey[(length)/2] = '\0';
-      printf("wepkey: %s\n",wepkey);
+      //printf("wepkey: %s\n",wepkey);
       setwepkey = 1;
       
       i = j+1;
@@ -497,7 +497,7 @@ void configureCard(char *device, char *args) {
       i++; //skip comma delimiter
       mode = args[++i];
       mode = mode - '0';
-      printf("mode: %d\n",mode);
+      //printf("mode: %d\n",mode);
       i++;
       setmode = 1;
       break;
@@ -506,7 +506,7 @@ void configureCard(char *device, char *args) {
       i++;
       channel = args[++i]; 
       channel = channel -'0';
-      printf("channel: %d\n",channel);
+      //printf("channel: %d\n",channel);
       
       i++;
       setchannel = 1;
@@ -521,7 +521,7 @@ void configureCard(char *device, char *args) {
       ip = malloc(sizeof(char)*(j-i)+2);
       strncpy(ip,args+i,j-i+1);
       ip[j-i+1] = '\0';
-      printf("IP address: %s\n",ip);
+      //printf("IP address: %s\n",ip);
       setip = 1;
       
       i = j+1;     
@@ -537,7 +537,7 @@ void configureCard(char *device, char *args) {
       nm = malloc(sizeof(char)*(j-i)+2);
       strncpy(nm,args+i,j-i+1);
       nm[j-i+1] = '\0';
-      printf("Netmask: %s\n",nm);
+      //printf("Netmask: %s\n",nm);
       setnm = 1;
       
       i = j+1;     
@@ -554,7 +554,7 @@ void configureCard(char *device, char *args) {
       bc = malloc(sizeof(char)*(j-i)+2);
       strncpy(bc,args+i,j-i+1);
       bc[j-i+1] = '\0';
-      printf("Broadcast address: %s\n",bc);
+      //printf("Broadcast address: %s\n",bc);
       setbc = 1;
       
       i = j+1;     
@@ -572,7 +572,7 @@ void configureCard(char *device, char *args) {
       gw = malloc(sizeof(char)*(j-i)+2);
       strncpy(gw,args+i,j-i+1);
       gw[j-i+1] = '\0';
-      printf("Gateway: %s\n",gw);
+      //printf("Gateway: %s\n",gw);
       setgw = 1;
       
       i = j+1;     
@@ -603,13 +603,13 @@ void configureCard(char *device, char *args) {
       if(result!=-1) break;
       usleep(2000);
     }
-    printf("essid result: %d %d\n",result,j);
+    //printf("essid result: %d %d\n",result,j);
   }
  
 
 
 if(!setwepkey) {
-    printf("WEP is off.");
+  //printf("WEP is off.");
     ireq.u.encoding.pointer = 0;
     ireq.u.encoding.length = 0;
     ireq.u.encoding.flags = IW_ENCODE_DISABLED;
@@ -627,7 +627,7 @@ if(setwepkey) {
       if(result!=-1) break;
       usleep(2000);
     }
-    printf("set wepkey result: %d %d\n",result,j);
+    //printf("set wepkey result: %d %d\n",result,j);
   
 if(setwepkey)  
     free(wepkey);
@@ -640,7 +640,7 @@ if(setwepkey)
     
     
     result = ioctl(fd, SIOCSIWMODE, &ireq);
-    printf("setting mode: %d\n",result);
+    //printf("setting mode: %d\n",result);
   }
 
   if(setip) {
@@ -658,7 +658,7 @@ if(setwepkey)
 	if(result!=-1) break;
 	usleep(2000);
       }
-    printf("set IP addr: %d %d\n",result,j);
+      //printf("set IP addr: %d %d\n",result,j);
     free(ip);
   }
 
@@ -677,7 +677,7 @@ if(setwepkey)
 	if(result!=-1) break;
 	usleep(2000);
       }
-    printf("set Broadcast addr: %d %d\n",result,j);
+      //printf("set Broadcast addr: %d %d\n",result,j);
     free(bc);
   }
 
@@ -696,7 +696,7 @@ if(setwepkey)
 	if(result!=-1) break;
 	usleep(2000);
       }
-    printf("set Netmask: %d %d\n",result,j);
+      //printf("set Netmask: %d %d\n",result,j);
     free(nm);
   }
 
