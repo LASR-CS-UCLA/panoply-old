@@ -1,6 +1,5 @@
 
 
-
 /******************************************************
  * the command fluff
  ******************************************************/
@@ -330,16 +329,16 @@ void configureCard(char *device, char *args) {
   ireq.u.essid.pointer = (caddr_t) essid;
   
   ireq.u.essid.length = strlen(essid);
-  if(ireq.u.essid.length>IW_ESSID_MAX_SIZE) return;
+  if(ireq.u.essid.length>IW_ESSID_MAX_SIZE) {printf("ESSID too long!\n"); return;}
 
   ireq.u.essid.flags = 1;
 
-
-  for(j = 0;j<100;j++) { //don't loop forever
+  for(j = 0;j<10000;j++) { //don't loop forever
     result = ioctl(fd, SIOCSIWESSID, &ireq);
     if(result!=-1) break;
+    usleep(1000);
   }
-
+  printf("essid result: %d %d\n",result,j);
 
   if(!mode)
     ireq.u.mode = IW_MODE_INFRA;
