@@ -2,7 +2,7 @@ SUBDIRS =
 
 TARGETS = Policy.class \
 	  AutoJoinPreferred.class \
-	  RandomJoin.class \
+	  FrontierJoin.class \
 
 
 PROJECT_DIR = ../
