@@ -14,13 +14,13 @@ import java.beans.*;
  */
 public class DiscoveryServer implements Runnable  {
 
-    private static final int WAITTIME = 500;
+    private static final int WAITTIME = 300;
     public int beaconvar = 0;
     private boolean _die = false;
     private static final int SRCPORT = 4999;
     private static final String BCAST = "131.179.188.255"; //
     private static final String DESTHOST = BCAST;
-    private static final String iface = "eth0"; //pull this out of QED.properties
+    private static final String iface = "eth1"; //pull this out of QED.properties
     private static Network localnet;
     private static InetAddress localadd;
     public static ByteArrayOutputStream baos;    

@@ -37,7 +37,7 @@ public class Sphere extends HashMap implements Runnable {
 	iface = ifc;
 	System.out.println("Creating sphere " + spherename);
 	myname = spherename;
-	init();
+	initSphere();
 	initEventRegistry();
  	}
 
@@ -45,7 +45,7 @@ public class Sphere extends HashMap implements Runnable {
        
 	System.out.println("Creating sphere " + spherename);
 	myname = spherename;
-	init();
+	initSphere();
 	initEventRegistry();
 	//identify if sphere already exists, and if so, join it
        	//find the Sphere Manager, if one exists
@@ -106,7 +106,7 @@ public class Sphere extends HashMap implements Runnable {
 	
     }
 
-    public void init() {//call stuff that needs to happen first
+    public void initSphere() {//call stuff that needs to happen first
 	    try {
 		NetworkInterface nic = NetworkInterface.getByName(iface);
 		Enumeration addresses = nic.getInetAddresses();
