@@ -77,7 +77,6 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
     }
 
     public void join(SphereHandle sh) {
-	System.out.println("Got join.");
 	join = true;
 	joined = false;
 	joinnet = sh.getNetwork();

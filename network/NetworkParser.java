@@ -54,6 +54,7 @@ public class NetworkParser
 	boolean seennetwork = false;
 	String token;
 	StringTokenizer st = new StringTokenizer(input,"<>= \0\r\n", false);
+	if(!input.startsWith("<")) return null;
 	while(st.hasMoreTokens()) {
 	    token = st.nextToken();
 	    if(token.equals("network")) {
