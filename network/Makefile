@@ -10,6 +10,8 @@ TARGETS = Network.class \
 	  NetworkInputStream.class \
 	  NetworkConfig.class \
 	  NetworkUtils.class \
+	  LivenessManager.class \
+	  PingPolicy.class \
 
 PROJECT_DIR = ../
 

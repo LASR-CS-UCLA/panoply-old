@@ -159,38 +159,16 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 		}
 
 		if((stop || joined) && !die && !join && sphereMgr.isConnected()) {
-		    InputStream ist = sock.getInputStream();
-		    System.out.println("Connected to local network.");
-		    while(ist.available()>0) ist.read(cbuf,0,ist.available() > 1500 ? 1500 : ist.available());
-		    String pingcmd = new String("pi," + NetworkUtils.getDefaultGateway(PanoplyClient.getProperty("NetworkDevice")).toString().substring(1)+",t,500|");
-		    localSphereHandle.deliverEvent(new SphereDiscoveryEvent(SphereDiscoveryEvent.PHYSICAL_SPHERE_JOINED,new SphereHandle[] {
-			sphereMgr.getPhysicalSphere()
-		    }),null);
-		    sock.getOutputStream().write(pingcmd.getBytes());
-		    long t1=0, t2=0;
-		    cbuf = new byte[1500];
-		    int bytesread =0;
-		    long diff =0;
-		    while((stop || joined) && !die && !join) {
-			t2 = (new Date()).getTime();
-			bytesread = ist.read(cbuf,0,ist.available());
-			//System.out.println( new String(cbuf));
-			diff = t2-t1;
-			//System.out.println("bytesread: " + bytesread + " diff: " + diff);
-			if(t1 != 0) {
-			    if((t2-t1) > 2000 && bytesread == 0)  {
-				//System.out.println("t1: " + t1 + " t2: " + t2); 
-				System.out.println("Lost connection to network, attempt to rediscover.");
-				go(); 
-			    }
-			}
-			if(bytesread > 0 || t1==0)
-			    t1 = t2;
-			Thread.sleep(500);
-		    }
-		
+		    LivenessManager lm = new LivenessManager(sock,localSphereHandle,sphereMgr);
+		    Thread t = new Thread(lm);
+		    t.start();
+		    while((stop || joined) && !die && !join && sphereMgr.isConnected()) {
+			try {
+			    Thread.sleep(500);
+			} catch (Exception e) {System.out.println("DiscoveryClient: interrupted in discoveryclient."); }
 
-	    }
+		    }
+		}
 		
 		//System.out.println("Checking for network join.");
 		if(!die && !stop && !joined && !join) {

@@ -99,44 +99,53 @@ void *pingAnalysis(void *cmd) {
   source.sin_family = AF_INET;
   preload = 1;
 
-
+  fprintf(stderr,"read string %s\n",command);
+  fflush(stderr);
   //parse the arguments
   for(i = 1;i<1024; i++) {
-    switch (command[i]) {
-    case '|': //end of the command;
-      i = 1024; //force the loop to complete
-      break;
-    case 'i': //IP address
-      i+=2; //jump past the comma
-      for(j=i;j<1024;j++) {
-	if(command[j] ==',') {j--; break;}  //find the end of the IP
-      }
-      length = (j-i)+1; //j points at the last character
-      ip = malloc(sizeof(char)*(length+1));
-      strncpy(ip,command+i,length);
-      
-      ip[length] = '\0';
-      setip = 1;
-      i = j+1; //move pointer to comma
-      break;
 
-    case 't': //interval value
-      i+=2; //jump past the comma
-      for(j=i;j<1024;j++) {
-	if(command[j] ==',') {j--; break;}  //find the end of the interval
-      }
-      length = (j-i)+1; //j points at the last character
-      intervalstr = malloc(sizeof(char)*(length+1));
-      strncpy(intervalstr,command+i,length);
-      intervalstr[length] = '\0';
-      interval = atoi(intervalstr);
-      setinterval = 1;
-      i = j+1; //move pointer to comma
-      break;
+    fprintf(stderr,"parsed char %c\n",command[i]);
+      fflush(stderr);
 
-    default:
-      break;
-    }
+      switch (command[i]) {
+	
+      case '|': //end of the command;
+	i = 1024; //force the loop to complete
+	break;
+      case 'i': //IP address
+	i+=2; //jump past the comma
+	for(j=i;j<1024;j++) {
+	  if(command[j] ==',') {j--; break;}  //find the end of the IP
+	}
+	length = (j-i)+1; //j points at the last character
+	ip = malloc(sizeof(char)*(length+1));
+	strncpy(ip,command+i,length);
+	fprintf(stderr,"found ip %s\n",ip);
+	fflush(stderr);
+	ip[length] = '\0';
+	setip = 1;
+	i = j+1; //move pointer to comma
+	break;
+	
+      case 't': //interval value
+	i+=2; //jump past the comma
+	for(j=i;j<1024;j++) {
+	  if(command[j] ==',') {j--; break;}  //find the end of the interval
+	}
+	length = (j-i)+1; //j points at the last character
+	intervalstr = malloc(sizeof(char)*(length+1));
+	strncpy(intervalstr,command+i,length);
+	intervalstr[length] = '\0';
+	interval = atoi(intervalstr);
+	fprintf(stderr,"found interval %d\n",interval);
+	fflush(stderr);
+	setinterval = 1;
+	i = j+1; //move pointer to comma
+	break;
+	
+      default:
+	break;
+      }
   }
     //finishing parsing args
     if(!setip) { fprintf(stderr,"pingThread: no IP address?!\n"); return NULL; }
