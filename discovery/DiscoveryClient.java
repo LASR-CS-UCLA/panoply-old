@@ -50,7 +50,7 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 	super(new Object());
 	localSphere = local;
 	spheres = new Hashtable();
-	sphereMgr = localSphere.sm;
+	sphereMgr = new SphereManager();
 	connectedNetworks = new Vector();
 	listeners = new Vector();
     }
