@@ -567,14 +567,21 @@ void configureCard(char *device, char *args) {
 
 if(setwepkey) {
 
-
+  if(!strcasecmp(wepkey,"off")) {
+    printf("WEP is off.");
+    ireq.u.encoding.pointer = 0;
+    ireq.u.encoding.length = 0;
+    ireq.u.encoding.flags = IW_ENCODE_DISABLED;
+  }
+  else {
     ireq.u.encoding.pointer = (caddr_t) wepkey;
     ireq.u.encoding.length = strlen(wepkey);
     
     if(ireq.u.encoding.length>IW_ENCODING_TOKEN_MAX) {printf("Wepkey too long!\n"); return;}
     
     ireq.u.encoding.flags = 1;
-    
+
+  }
     for(j = 0;j<500;j++) { //don't loop forever
       result = ioctl(fd, SIOCSIWENCODE, &ireq);
       if(result!=-1) break;
