@@ -151,6 +151,7 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 		    sock.getOutputStream().write("x".getBytes());
 		    sock.getOutputStream().flush();
 		    started = false;
+
 		}
 		//System.out.println("Checking for join.");
 		if(join) {
@@ -178,6 +179,7 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 		
 		//System.out.println("Checking for network join.");
 		if(!die && !stop && !joined && !join) {
+		    nis.skip(nis.available());
 		    //System.out.println("Writing start to the wificontroller.");
 		    sock.getOutputStream().write("s".getBytes());
 		    sock.getOutputStream().flush();

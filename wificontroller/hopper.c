@@ -150,6 +150,43 @@ int setChannel( unsigned char channel )
    return result;
 }
 
+int resetMonitor() {
+   int result = 0;
+   int fd;
+   int i;
+   struct iwreq ireq;  //for Orinoco
+   int *ptr;
+   struct itimerval tval;
+
+   if (cardType == ORINOCO) { 
+
+    /* get a socket */
+
+     
+      fd = socket(AF_INET, SOCK_STREAM, 0);
+
+      if ( fd == -1 ) {
+         return -1;
+      }
+      ptr = (int *) ireq.u.name;
+      ptr[0] = 0;
+      ptr[1] = 0;
+      strcpy(ireq.ifr_ifrn.ifrn_name, dev);
+     
+      for(i = 0; i<1000; i++) {
+	result = ioctl( fd, SIOCIWFIRSTPRIV + 0x8, &ireq);
+	if(result != -1 && i>20) break;
+      }
+
+   }
+
+   else if (cardType == PRISM) {
+
+   }
+
+   return result;
+}
+
 
 int resetMAC() {
 
@@ -289,7 +326,7 @@ void *hop() {
   printf("Starting hopper!\n");
 
   //this sets up the kchannel scanning stuff
-  
+  resetMonitor();
   signal(SIGALRM, changeChannel);
   tval.it_interval = interval;
   tval.it_value = interval;
