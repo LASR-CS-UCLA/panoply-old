@@ -588,7 +588,7 @@ if(setwepkey) {
     if(ireq.u.encoding.length>IW_ENCODING_TOKEN_MAX) {printf("Wepkey too long!\n"); return;}
     
     ireq.u.encoding.flags = 1;
-
+    free(wepkey);
   }
     for(j = 0;j<500;j++) { //don't loop forever
       result = ioctl(fd, SIOCSIWENCODE, &ireq);
@@ -626,6 +626,7 @@ if(setwepkey) {
 	usleep(2000);
       }
     printf("set IP addr: %d %d\n",result,j);
+    free(ip);
   }
 
   if(setbc) {
@@ -644,6 +645,7 @@ if(setwepkey) {
 	usleep(2000);
       }
     printf("set Broadcast addr: %d %d\n",result,j);
+    free(bc);
   }
 
   if(setnm) {
@@ -662,6 +664,7 @@ if(setwepkey) {
 	usleep(2000);
       }
     printf("set Netmask: %d %d\n",result,j);
+    free(nm);
   }
 
   if(setgw) {
@@ -670,7 +673,8 @@ if(setwepkey) {
     sprintf(cmd,"/sbin/route add default gw %s",gw);
     system(cmd);
     free(cmd);
-  }
+    free(gw);
+ }
     
   
   free(essid);

@@ -284,7 +284,7 @@ public class PanoplyClient implements EventListener {
       spherethread.start();
 
       nc = new NetworkConfig();
-      dc =  new DiscoveryClient(sphere.getLocalHandle());
+      dc =  new DiscoveryClient(sphere);
       //dc.setSphereTimeout(600000);
       
       

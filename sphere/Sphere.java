@@ -101,7 +101,7 @@ public class Sphere extends HashMap implements Runnable {
     public SphereHandle getLocalHandle() {
 	SphereHandle sh = new SphereHandle(this);
 	try {
-	sh.getNetwork().setGateway(InetAddress.getLocalHost());
+	sh.getNetwork().setGateway(InetAddress.getByName("127.0.0.1"));
 	} catch (UnknownHostException uhe) {uhe.printStackTrace();}
 	return sh;
 	

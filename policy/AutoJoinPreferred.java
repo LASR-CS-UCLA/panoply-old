@@ -49,7 +49,7 @@ public class AutoJoinPreferred extends Policy {
     int min = -1;
     int net = -1;
     long window;
-    long timeout;
+    long timeout; //timeout indicates after how long we should reset our state
     long begin = 0;
     boolean justjoined = false;
     public AutoJoinPreferred() {
@@ -75,7 +75,9 @@ public class AutoJoinPreferred extends Policy {
 	    min = -1;
 	    begin = time;
 	    justjoined = false;
+	    return -1;
 	}
+	
 	if(time - begin > window) {
 	    min = -1;
 	}
@@ -86,10 +88,11 @@ public class AutoJoinPreferred extends Policy {
 		    else if(j < min) { min = j; net = i;}
 		}
 	    }
-	if(time - begin > window && min >-1 && !justjoined) {
-	    //System.out.println("Found preferred network : " + (String) (preferred.elementAt(min)));
+	if(((time - begin) > window) && min >-1 && !justjoined) {
+	    //System.out.println("Found preferred network : " + (String) (preferred.elementAt(min)) + "begin: " + begin + " time: " + time + " diff: " + (time-begin) ) ;
 	    min = -1;
 	    justjoined = true;
+	    begin = 0;
 	    return net;
 	}
 	return -1;

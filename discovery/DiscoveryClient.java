@@ -23,11 +23,10 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
     private static final String FILTER = " ";
     private Vector listeners;
     private Vector connectedNetworks;
-    private Hashtable spheres;
 
     private SphereManager sphereMgr; //manages the collection of spheres
-    private SphereHandle localSphere; //the local sphere
-
+    private SphereHandle localSphereHandle; //the local sphere handle
+    private Sphere localSphere;
     private long sphereTimeout = 15000; //timeout networks in 15 secs
     private long sphereRenotification = 10000; // 10 seconds
     
@@ -46,13 +45,25 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
     Network joinnet = null;
 
 
-    public DiscoveryClient(SphereHandle local) {
+    public DiscoveryClient(Sphere local) {
 	super(new Object());
 	localSphere = local;
-	spheres = new Hashtable();
+	localSphereHandle = localSphere.getLocalHandle();
 	sphereMgr = new SphereManager();
 	connectedNetworks = new Vector();
 	listeners = new Vector();
+	localSphere.registerListener(SphereEvent.DISCOVERY_EVENT, SphereEvent.EVERY, localSphereHandle, new SphereEventListener() {
+		public void eventReceived(Sphere receiver, SphereHandle lh, SphereEvent event) {
+		    SphereDiscoveryEvent sde = (SphereDiscoveryEvent) event;
+		    if(sde.discoverytype == SphereDiscoveryEvent.RESTART_DISCOVERY) {
+			go();
+
+		    
+		    }
+
+		}
+
+	    });
     }
 
 
@@ -96,11 +107,11 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
    */
     public void run() {
 	die = false;
-	sn = new SphereNotifier(sphereRenotification);
-	sn.addListener(this);
+	//sn = new SphereNotifier(sphereRenotification);
+	//sn.addListener(this);
 	byte cbuf[] = new byte[1500];
 	String wlconfigstr;
-	(new Thread(sn)).start();
+	//(new Thread(sn)).start();
 	try {
 	    Socket sock = new Socket("127.0.0.1",10011);
 	    //	    BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(sock.getOutputStream()));
@@ -150,7 +161,7 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 
 		if((stop || joined) && !die && !join && sphereMgr.isConnected()) {
 		    System.out.println("Connected to local network.");
-		    localSphere.deliverEvent(new SphereDiscoveryEvent(SphereDiscoveryEvent.PHYSICAL_SPHERE_JOINED,new SphereHandle[] {
+		    localSphereHandle.deliverEvent(new SphereDiscoveryEvent(SphereDiscoveryEvent.PHYSICAL_SPHERE_JOINED,new SphereHandle[] {
 			sphereMgr.getPhysicalSphere()
 		    }),null);
 		    while((stop || joined) && !die && !join) {
@@ -309,71 +320,3 @@ class SphereNotifier implements Runnable {
 
 }
 
-
-
-
-
-/*
-private class Sphere {
-
-private String sphere;
-private int time;
-
-public Sphere(String s, int t) {
-sphere = s;
-time = t;
-}
-
-public synchronized String getSphere() {
-return sphere;
-}
-public synchronized void setSphere(String s) {
-sphere = s;
-}
-public synchronized int getTime() {
-return time;
-}
-public synchronized void setTime(int t) {
-time = t;
-}
-
-}
-*/
-
-
-/**
- * The PacketHandler does all the work. It takes action when a packet
- * is received. What this action is will be determined in a little
- * bit. // should eventually extend eventobject and implement runnable
- */
-//class PacketHandler implements PacketListener {
-  // a list of all the sphers we have seen recently.
-//  private static Vector spheres;
-
-  /**
-   * Part of the PackedtListener Interface. Called when packets are
-   * received.
-   */
-/*
-	public void packetArrived(Packet packet) {
-    // we know it must be a TCP packet because of the filter.
-    UDPPacket udpP = (UDPPacket) packet;
-		byte[] data = new byte[udpP.getUDPData().length -20];
-		System.arraycopy( udpP.getUDPData(), 20, data, 0, data.length);
-		
-		System.out.println
-("");
-		System.out.println("----- data length should be: " + (udpP.getUDPData().length -20));
-
-		System.out.println("Data: " + new String(udpP.getUDPData()));
-
-		System.out.println("Data: " + udpP.toColoredString(true));
-
-		System.out.println("Realy Data: " + new String(data) + ".");
-		
-  }
-
-}
-
-
-*/
