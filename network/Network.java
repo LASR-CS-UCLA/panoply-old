@@ -190,7 +190,7 @@ public class Network implements Serializable {
 	//sb.append(networkMode());
 	//if(managed) return new String(sb);
 	//else sb.append(" channel " + channel);
-	if(PanoplyClient.qc.nc.hasEntry(this)) sb.append(PanoplyClient.qc.nc.getExtraJoinArgs(this));
+	if( PanoplyClient.qc.nc.hasEntry(this)) sb.append(PanoplyClient.qc.nc.getExtraJoinArgs(this));
 	return new String(sb);
 	
     }

@@ -40,7 +40,7 @@ public class PanoplyClient implements EventListener {
 
     public static Sphere sphere;
 
-    public static NetworkConfig nc;
+    public NetworkConfig nc;
 
   /**
    * This _MUST_ be implemented by whatever wants to receive the
