@@ -28,13 +28,16 @@ public class PanoplyClient implements EventListener {
     
     public static DiscoveryClient dc; 
     public static PanoplyClient qc;
+
+    //Times for measurement
     public static String startTime;
     public static String dhcpTime;
     public static String ipsecTime;
     public static String nmapTime;
 
-    protected Sphere sphere;
-   /**
+    public static Sphere sphere;
+ 
+  /**
    * This _MUST_ be implemented by whatever wants to receive the
    * events from the EDTargetProcessor
    *
@@ -266,7 +269,7 @@ public class PanoplyClient implements EventListener {
       //System.out.println("Starting EDTarget");
       //PanoplyClient qedc = new PanoplyClient();
       // argv is the platform string. see exam.conf ...
-      //      EDTarget ed = new EDTarget(getProperty("Distribution"));
+      //EDTarget ed = new EDTarget(getProperty("Distribution"));
       //ed.addListener(qedc);
       //Thread edthread = new Thread(ed);
       
@@ -274,10 +277,9 @@ public class PanoplyClient implements EventListener {
       sphere = new Sphere(getProperty("SphereName"));
       Thread spherethread = new Thread(sphere);
       spherethread.start();
-      dc =  new DiscoveryClient(sphere.getHandle());
-      Thread dcthread = new Thread(dc);
-      dcthread.start();
+      dc =  new DiscoveryClient(sphere.getLocalHandle());
       //dc.setSphereTimeout(600000);
+      
       
    }
 

@@ -87,6 +87,15 @@ public class Sphere extends HashMap implements Runnable {
 
     }
 
+    public SphereHandle getLocalHandle() {
+	SphereHandle sh = new SphereHandle(this);
+	try {
+	sh.getNetwork().setGateway(InetAddress.getLocalHost());
+	} catch (UnknownHostException uhe) {uhe.printStackTrace();}
+	return sh;
+	
+    }
+
     public void start() { //We need to start all normal sphere functions
 	//SecurityManager sm = new SecurityManager();
 	//sm.start();            //start security manager

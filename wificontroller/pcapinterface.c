@@ -247,9 +247,9 @@ void got_packet(unsigned char *args,
 	    networkdesc = malloc(j-i+3);
 	    strncpy(networkdesc,(packet+i),j-i);
 	    networkdesc[j-i+1] = '\n';
-	    bytes = j-i+3;
-	    //	    printf("Writing network beacon to Panoply client.\n");
+	    printf("Detected beacon: %s\n",networkdesc);
 	    fflush(stdout);
+	    bytes = j-i+3;
 	    if(sockfd==0) {//attempt to reconnect
 	      sockfd = socket_connect(localhost, LISTENERPORT, SOCK_STREAM);
 	    }
