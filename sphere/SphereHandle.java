@@ -124,9 +124,7 @@ public class SphereHandle implements Serializable{
     public boolean equals(Object o) {
 	if(o == null) return false;
 	if(!(o instanceof SphereHandle)) return false;
-	if(((SphereHandle) o).net.getGateway().equals(this.net.getGateway())) return true;
-	return false;
-	
+	return (((SphereHandle) o).net.networkEquals(this.net));
     }
     
     public void touch() {

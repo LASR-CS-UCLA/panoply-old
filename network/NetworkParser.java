@@ -64,10 +64,17 @@ public class NetworkParser
 	    }
 
 	    else  {
-		if (seennetwork && st.hasMoreTokens()) network.setAttr(token,st.nextToken());
+		if (seennetwork && st.hasMoreTokens()) { 
+		    network.setAttr(token,st.nextToken());
+		    
+		}
 		else { 
-		    System.out.println("Unmatched token " + token);
-		    return null;
+		    byte b[] = token.getBytes();
+		    //System.out.println("Unmatched token: ");
+		    //for(int i = 0; i<b.length; i++)
+		    //System.out.print(i + ":");
+		    //System.out.print("\n");
+		    return network;
 		}
 	    }
 	    

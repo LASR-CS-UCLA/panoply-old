@@ -24,7 +24,7 @@ int state = 0; // 0 = not running, 1 = running
 static char localhost[] = "127.0.0.1";
 struct sockaddr_in localaddr;
 
-
+char *getTaggedParam(char *, int, int);
 void printMac(unsigned char *, char *);
 
 /**
@@ -194,12 +194,14 @@ void got_packet(unsigned char *args,
 
     bcopy(packet+38,essid,length);
     essid[length]='\0';
-    //printf("Network: %s Channel: %d",essid,id);
-    //printMac(dest,"Mac");
-    //printf("\n");
-    //fflush(stdout);
+    networkdesc = malloc(64);
+    bytes = sprintf(networkdesc,"<network name=%s channel=%d managed=true>",essid,id);
+    if(newsockfd !=0) write(newsockfd,networkdesc,bytes);
+    free(networkdesc);
+    free(essid);
   }
   else if(frameType == 0x20) {//802.11 data frame
+
     for(i=0;i<BUFSIZE-2;i++) {
       if((packet[i] == 'Q') && (packet[i+1]=='E') && (packet[i+2]=='D')) {
 	i +=3; //skip QED header
@@ -214,6 +216,7 @@ void got_packet(unsigned char *args,
 	    bytes = j-i+3;
 	    //send the data, if there's an error, reset the outbound socket
 	    if(newsockfd !=0) write(newsockfd,networkdesc,bytes);
+	    free(networkdesc);
 	    break;
 	    
 	  }
@@ -223,10 +226,25 @@ void got_packet(unsigned char *args,
       }
     }
   }
-  
-  
-  
-}
+
+} 
+
+char *getTaggedParam(char *frame, int offset, int param) {  
+  int id, length;
+  char *retval;
+
+  while(offset+1<BUFSIZE) {
+    id = frame[offset] & 0xff;
+    length = frame[offset+1] & 0xff;
+    if(id != param) {offset+=length+2; continue;}
+    retval = malloc((sizeof(char) * length)+1);
+    bcopy(frame+offset+2, retval, length);
+    retval[length+1] = '\0';
+    return retval;
+  }
+
+ } 
+
 
 void printMac(unsigned char *addr, char *name) {
   int i;

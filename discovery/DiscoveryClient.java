@@ -130,10 +130,10 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 	//Network sphere = processPacket(packet);
 
 	if(sphere!=null) {
-	    System.out.println("Got network info" + sphere);
+	   //System.out.println("Got network info" + sphere);
 	    
 	    if (!sphereMgr.containsLocalSphere(sphere)) {
-		System.out.println("Adding sphere to vector");
+		//System.out.println("Adding sphere to vector");
 		sphereMgr.addLocalSphere(sphere);
 		//connectedNetworks = disMsg.get();
 	    }
