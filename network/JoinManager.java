@@ -32,9 +32,7 @@ public class JoinManager implements Runnable {
 	    else {
 		String MAC = sphereMgr.getPhysicalSphere().getNetwork().getMAC();
 		System.out.println("Updating MAC entry for " + MAC);
-		stats = (int []) SphereLog.get(MAC);
-		stats[0]++;
-		SphereLog.put(MAC,stats);
+		SphereLog.markConnection(MAC);
 	    }
 	} catch (Exception e) {e.printStackTrace();}
     }

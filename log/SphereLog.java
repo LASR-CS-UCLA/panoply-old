@@ -53,7 +53,7 @@ public class SphereLog {
 	return sphereTable.get(k);
     }
     
-    public void markConnection(String key) {
+    public static void markConnection(String key) {
 	int stat[] = (int []) (get(key));
 	if(stat == null) put(key,new int[]{1,0});
 	else {
