@@ -5,6 +5,7 @@ import java.net.*;
 
 import panoply.iface.*;
 //import panoply.qed.exam.*;
+import panoply.policy.*;
 import panoply.discovery.DiscoveryClient;
 import panoply.discovery.DiscoveryMessage;
 import panoply.sphere.*;
@@ -28,7 +29,8 @@ public class PanoplyClient implements EventListener {
     
     public static DiscoveryClient dc; 
     public static PanoplyClient qc;
-
+    public Policy policy; 
+	
     //Times for measurement
     public static String startTime;
     public static String dhcpTime;
@@ -303,6 +305,8 @@ public class PanoplyClient implements EventListener {
 	  Debug.println("Ready for incoming connections");
       }
       
+      
+      policy = Policy.createAndStart(); 
       Interface.createAndStart();
 
       // now just chill and wait for an event

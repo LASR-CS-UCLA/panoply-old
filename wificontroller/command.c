@@ -24,6 +24,8 @@ int start_pcap = 0;
 int stop_pcap = 0;
 int stopped_pcap = 0;
 int quit_pcap = 0;
+int clear_to_send = 0;
+
 pthread_mutex_t cmd_pcap_mutex = PTHREAD_MUTEX_INITIALIZER;
 pthread_cond_t  cmd_pcap_cond  = PTHREAD_COND_INITIALIZER;
 
@@ -196,7 +198,7 @@ void commandLoop(int sockfd) {
         exit(1);
       }   
 
-     
+      clear_to_send = 1;
 
       break;
 	

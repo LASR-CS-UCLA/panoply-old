@@ -223,7 +223,7 @@ void got_packet(unsigned char *args,
     essid[length]='\0';
     networkdesc = malloc(64);
     bytes = sprintf(networkdesc,"<network name=\"%s\" channel=\"%d\" managed=\"false\">",essid,id);
-    if(newsockfd !=0) write(newsockfd,networkdesc,bytes);
+    if(newsockfd !=0 && clear_to_send == 1) write(newsockfd,networkdesc,bytes);
     free(networkdesc);
     free(essid);
   }
@@ -241,7 +241,7 @@ void got_packet(unsigned char *args,
 	    fflush(stdout);
 	    bytes = j-i+3;
 	    //send the data, if there's an error, reset the outbound socket
-	    if(newsockfd !=0) write(newsockfd,networkdesc,bytes);
+	    if(newsockfd !=0 && clear_to_send == 1) write(newsockfd,networkdesc,bytes);
 	    free(networkdesc);
 	    break;
 	    

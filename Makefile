@@ -5,6 +5,7 @@ SUBDIRS = sphere \
       	  iface  \
           util    \
 	  wificontroller \
+          policy \
 	  
 TARGETS = ./.java_version
 

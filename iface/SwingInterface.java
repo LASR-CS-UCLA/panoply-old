@@ -230,34 +230,26 @@ public class SwingInterface extends Interface {
 
     public void handleDiscoveryEvent(DiscoveryMessage dm)
         {
+	    int joinnet = -1;
 	    try {
                         Vector allSeenSpheres = dm.get();
 
 			synchronized (sphereList) {
 			    sphereMgr.registerLocalSpheres(allSeenSpheres);
 			    
-			    /* Auto-join Panoply network */
-			    /*			    
-
-			    for(int i=0;i<allSeenSpheres.size();i++) 
-				if ( ((Network) allSeenSpheres.elementAt(i)).networkName().equals("panoply")) {
-				    System.out.println("Found and joining panoply network.");
-				    //PanoplyClient.dc.close();
-				    //discoveryThread.join();
-				    (new WirelessConfig(PanoplyClient.getProperty("NetworkDevice"))).joinNetwork( (Network) allSeenSpheres.elementAt(i));
-				    
-
-				    (new WirelessConfig(PanoplyClient.getProperty("NetworkDevice"))).startIPsec();
-			        
-				    }*/
-			    
-			    /* End of auto-join code */
-			    
 			    
 			    SwingUtilities.invokeLater(new SetSphereListData(sphereList, sphereMgr));
+			    if(PanoplyClient.qc.policy!=null) {
+				joinnet = PanoplyClient.qc.policy.discoveryEvent(allSeenSpheres);
+				if(joinnet != -1) {
+				    System.out.println("Joining network #" + joinnet + ", " + ((SphereHandle) allSeenSpheres.elementAt(joinnet)));
+				    PanoplyClient.dc.join((SphereHandle) allSeenSpheres.elementAt(joinnet));
+				}
 
 
+			    }
 			    //sphereList.setListData(sphereMgr.getLocalSpheres());
+
 			}
                 }
                 catch (Exception e) {

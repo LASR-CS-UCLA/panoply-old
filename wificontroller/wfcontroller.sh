@@ -1,4 +1,5 @@
 #!/bin/sh
+killall -9 dhclient
 export HWADDR=`/sbin/ifconfig \`/sbin/iwconfig  2>&1 | grep IEEE | cut -d' ' -f1 \` | grep HWaddr | cut -d':' -f 2-9 | cut -d' ' -f4`
 echo $HWADDR
 export IFACE=`/sbin/iwconfig 2>&1 | grep IEEE | cut -d' ' -f1`

@@ -36,6 +36,7 @@ extern int start_pcap;
 extern int stop_pcap;
 extern int stopped_pcap;
 extern int quit_pcap;
+extern int clear_to_send;
 
 extern pthread_mutex_t cmd_pcap_mutex;
 extern pthread_cond_t  cmd_pcap_cond;
