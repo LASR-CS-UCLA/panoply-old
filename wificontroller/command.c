@@ -320,6 +320,18 @@ void commandLoop(int sockfd) {
       configureCard(dev,command);
       break;
       
+      case 'p': //liveness testing via inline ping
+	for(i=1;i<1024;i++) {
+	  if(command[i] == '|') break;
+	}
+	
+	if(i==1024) break;
+	ping
+	
+	
+	break;
+
+
       case 'q':
       printf("Got command q... quiting\n");
 
@@ -388,6 +400,7 @@ void configureCard(char *device, char *args) {
   char *cmd;
   int channel;
   int mode;
+  int length;
   int setessid = 0;
   int setwepkey = 0;
   int setchannel = 0;
@@ -404,35 +417,32 @@ void configureCard(char *device, char *args) {
     if (fd == -1)
       return;
   }
-  
+  //copy the interface name into the proper ireq entry for the ioctl call
   strcpy(ireq.ifr_ifrn.ifrn_name, device);
-  ioctl (fd,SIOCIWFIRSTPRIV +0x1, &ireq); //reset the card
+  
 
-  printf("Parsing arguments.\n");
-  //Parse arguments
+  //Parse each arguments
   for(i=1;i<1024;i++) { //get attribute
     switch (args[i]) {
       
-    case '|':
-      i=1024;
+    case '|': //end of the command
+      i=1024; 
       break;
       
-    case 'e':  //ESSID
-      printf("Parsed essid tag\n");
-     
-      i+=2;
+    case 'e':  //got an ESSID
+      i+=2; //jump past the comma
       for(j=i;j<1024;j++) {
-	if(args[j]==',') {j--; break;}
+	if(args[j]==',') {j--; break;} //find the end of the essid
       }
-      
-      printf("Found essid of length %d.\n",(j-i)+1);
-      essid = malloc(sizeof(char)*(j-i)+2);
-      strncpy(essid,args+i,j-i+1);
-      essid[j-i+1] = '\0';
+      length = (j-i)+1; //j points at the last character
+      printf("Found essid of length %d.\n",length);
+      essid = malloc(sizeof(char)*(length+1));
+      strncpy(essid,args+i,length);
+      essid[length] = '\0';
       printf("essid: %s\n",essid);
-      setessid = 1;
+      setessid = 1; //we set the essid
       
-      i = j+1;
+      i = j+1; //move pointer to comma 
       break; 
 
     case 'w': //WEP key
@@ -441,20 +451,21 @@ void configureCard(char *device, char *args) {
 	if(args[j]==',') {j--; break;}
       }
       
-      printf("Found wepkey of length %d (%d bits).\n",(j-i)+1,((j-i+1)/2)*8);
+      length = (j-i)+1; //set length of wepkey
+      printf("Found wepkey of length %d (%d bits).\n",length,((length)/2)*8);
       printf("...assuming hex\n");
 
-      wepkey = malloc(sizeof(char)*(j-i+3)/2);
-      hexkeybyte = malloc(sizeof(char)*3);
+      wepkey = malloc(sizeof(char)*(length+2)/2); //allocate memory for key
+      hexkeybyte = malloc(sizeof(char)*3); //scratch space for byte calc
       hexkeybyte[2] = 0;
 
-      for(k = 0; k <= j-i+1; k+=2) {
-        strncpy(hexkeybyte,args+i+k,2);
-        wepkey[k/2] = (char)strtol(hexkeybyte, &ptr, 16);
+      for(k = 0; k <= length; k+=2) { //convert each pair of hex digits into 
+        strncpy(hexkeybyte,args+i+k,2); //a char representation
+        wepkey[k/2] = (char)strtol(hexkeybyte, &ptr, 16); //and store in wepkey
       }
       free(hexkeybyte);
 
-      wepkey[(j-i+1)/2] = '\0';
+      wepkey[(length)/2] = '\0';
       printf("wepkey: %s\n",wepkey);
       setwepkey = 1;
       
@@ -557,6 +568,7 @@ void configureCard(char *device, char *args) {
     
   
   if(setessid) {
+    ioctl (fd,SIOCIWFIRSTPRIV +0x1, &ireq); //reset the card
 
     ireq.u.essid.pointer = (caddr_t) essid;
     ireq.u.essid.length = strlen(essid);
