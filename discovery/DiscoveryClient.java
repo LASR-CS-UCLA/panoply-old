@@ -194,11 +194,12 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 		
 		//System.out.println("Checking for network join.");
 		if(!die && !stop && !joined && !join) {
+		    sock.getOutputStream().write("c".getBytes()); //cancel ping
+		    sock.getOutputStream().flush();
+		    Thread.sleep(500);
 		    nis.skip(nis.available()); //flush input buffer
 		    
-		    //TODO: 
-		    //we need to stop the ping *before* we clean out the buffer
-		    //-Kevin
+		    
 		    
 		    sock.getOutputStream().write("s".getBytes());
 		    sock.getOutputStream().flush();

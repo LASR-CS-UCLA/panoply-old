@@ -117,6 +117,10 @@ void commandLoop(int sockfd) {
     }
       /* interpret the command */
       switch(command[0]) {
+
+      case 'c': //cancel ping
+	checkAndStopPing();
+	break;
       
       case 'i': //initialize
 
@@ -238,31 +242,33 @@ void commandLoop(int sockfd) {
     case 'x':
       printf("Got Stop command\n");
 
-      if (pthread_mutex_lock(&stop_hop_mutex) != 0) {
-        printf("Error locking on stophop\n");
-        exit(1);
-      }
-      stop_hop = 1;
-      pthread_cond_signal(&stop_hop_cond);
-      if (pthread_mutex_unlock(&stop_hop_mutex) != 0) {
-        printf("Error unlocking on stophop\n");
-        exit(1);
-      }   
+	if (pthread_mutex_lock(&stop_hop_mutex) != 0) {
+	  printf("Error locking on stophop\n");
+	  exit(1);
+	}
+	stop_hop = 1;
+	pthread_cond_signal(&stop_hop_cond);
+	if (pthread_mutex_unlock(&stop_hop_mutex) != 0) {
+	  printf("Error unlocking on stophop\n");
+	  exit(1);
+	}   
 
-      if (pthread_mutex_lock(&cmd_pcap_mutex) != 0) {
-        printf("Error locking command pcap mutext\n");
-        exit(1);
-      }
-      stop_pcap = 1;
-      if (pthread_cond_signal(&cmd_pcap_cond) != 0) {
-        printf("Error signaling command cond\n");
-        exit(1);
-      }
-      if (pthread_mutex_unlock(&cmd_pcap_mutex) != 0) {
-        printf("Error unlocking command pcap mutext\n");
-        exit(1);
-      } 
-      
+	if (pthread_mutex_lock(&cmd_pcap_mutex) != 0) {
+	  printf("Error locking command pcap mutext\n");
+	  exit(1);
+	}
+	stop_pcap = 1;
+	if (pthread_cond_signal(&cmd_pcap_cond) != 0) {
+	  printf("Error signaling command cond\n");
+	  exit(1);
+	}
+	if (pthread_mutex_unlock(&cmd_pcap_mutex) != 0) {
+	  printf("Error unlocking command pcap mutext\n");
+	  exit(1);
+	} 
+	
+
+
       //pthread_join(pcapThread, NULL);
 
       break;
