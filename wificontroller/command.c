@@ -379,9 +379,10 @@ void configureCard(char *device, char *args) {
   struct sockaddr* addrp=NULL;
 
   int *ptr;
-  int i,j=0;
+  int i,j,k=0;
   char *essid;
   char *wepkey;
+  char *hexkeybyte;
   char *ip;
   char *gw;
   char *bc;
@@ -442,10 +443,20 @@ void configureCard(char *device, char *args) {
 	if(args[j]==',') {j--; break;}
       }
       
-      printf("Found wepkey of length %d.\n",(j-i)+1);
-      wepkey = malloc(sizeof(char)*(j-i)+2);
-      strncpy(wepkey,args+i,j-i+1);
-      wepkey[j-i+1] = '\0';
+      printf("Found wepkey of length %d (%d bits).\n",(j-i)+1,((j-i+1)/2)*8);
+      printf("...assuming hex\n");
+
+      wepkey = malloc(sizeof(char)*(j-i+3)/2);
+      hexkeybyte = malloc(sizeof(char)*3);
+      hexkeybyte[2] = 0;
+
+      for(k = 0; k <= j-i+1; k+=2) {
+        strncpy(hexkeybyte,args+i+k,2);
+        wepkey[k/2] = (char)strtol(hexkeybyte, &ptr, 16);
+      }
+      free(hexkeybyte);
+
+      wepkey[(j-i+1)/2] = '\0';
       printf("wepkey: %s\n",wepkey);
       setwepkey = 1;
       
