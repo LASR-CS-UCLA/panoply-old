@@ -101,7 +101,7 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 	String wlconfigstr;
 	(new Thread(sn)).start();
 	try {
-	    Socket sock = new Socket(InetAddress.getLocalHost(),10011);
+	    Socket sock = new Socket("127.0.0.1",10011);
 	    //	    BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(sock.getOutputStream()));
 	    sock.getOutputStream().write("i".getBytes());
 	    sock.getOutputStream().flush();
