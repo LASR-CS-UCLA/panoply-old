@@ -23,7 +23,7 @@ pthread_t commandThread;
 pthread_t pcapThread;
 pthread_t streamerThread;
 pthread_t hopperThread;
-
+pthread_t pingThread;
 
 /* command stuff */
 void *commandStart();
@@ -43,6 +43,7 @@ extern pthread_cond_t  cmd_pcap_cond;
 
 extern pthread_mutex_t hop_mutex;
 extern pthread_mutex_t pcap_mutex;
+extern pthread_mutex_t ping_mutex;
 
 /* pcap stuff */
 void *pcapStart();
@@ -51,6 +52,9 @@ void got_packet(unsigned char *args,
 								const struct pcap_pkthdr *header,
 								const unsigned char *packet);
 
+/* ping liveness detection */
+void *pingAnalysis (void *);
+void cleanupPing();
 
 
 /* hopper stuff */ /* MAKE MORE EFFICIENT!!! */
