@@ -30,7 +30,7 @@ public class DiscoveryServer implements Runnable  {
 
     public DiscoveryServer(String beacon, InetAddress laddr) {
 	byte []qedheader = (new String("QED")).getBytes();
-	ByteArrayOutputStream baos = new ByteArrayOutputStream();
+	baos = new ByteArrayOutputStream();
 	localadd = laddr;
 	try{
 	baos.write(qedheader,0,qedheader.length);

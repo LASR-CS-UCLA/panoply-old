@@ -1,4 +1,3 @@
-
 /******************************************************
  * the pcap fluff
  ******************************************************/
@@ -102,17 +101,18 @@ void * pcapDoLoop() {
   
   sprintf(cmd,"/sbin/ifconfig %s 192.168.150.150 up",dev);
   system(cmd);
-  
   /* get the netmask */
   if (pcap_lookupnet(dev, &net, &mask, pcap_errbuf) == -1) {
-    printf("pcap error lookingup netmaks:\n %s\n", pcap_errbuf);
+    printf("pcap error lookingup netmask:\n %s\n", pcap_errbuf);
     exit(1);
   }
 
   printf("pcapDoLoop: got netmask\n");
 
   /* open the pcap handler, dev, BUFSIZE, promisc, timout, errbuf */
-
+  
+  printf("pcapDoLoop: attempting to open device %s\n",dev);
+  
   pcap_handle = pcap_open_live(dev, BUFSIZE, 1, 0, pcap_errbuf);
 
   if (pcap_handle == NULL) {

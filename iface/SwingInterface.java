@@ -137,6 +137,7 @@ public class SwingInterface extends Interface {
     protected Interface runInterface() {
       setupThread(Thread.currentThread());
       setupMainUI();
+
       try {
 	  while(true) {
 	      out.print("Panoply-Client> ");

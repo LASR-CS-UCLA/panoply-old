@@ -115,6 +115,91 @@ void commandLoop(int sockfd) {
     }
       /* interpret the command */
       switch(command[0]) {
+      
+      case 'i': //initialize
+
+      memset(cmd,0,1024);
+      sprintf(cmd,"/usr/bin/killall dhclient"); 
+      system(cmd);
+
+      printf("Got start command\n");
+      stopped_hop = stopped_pcap = 0;
+      
+      if (pthread_create(&hopperThread, NULL, hop, NULL) != 0) {
+        printf("Error creating hopper thread\n");
+      }
+
+      if (pthread_mutex_lock(&cmd_pcap_mutex) != 0) {
+        printf("Error locking command pcap mutext\n");
+        exit(1);
+      }   
+      start_pcap = 1;
+      if (pthread_cond_signal(&cmd_pcap_cond) != 0) {
+        printf("Error signaling command cond\n");
+        exit(1);
+      }
+      if (pthread_mutex_unlock(&cmd_pcap_mutex) != 0) {
+        printf("Error unlocking start command mutext\n");
+        exit(1);
+      }   
+
+
+      //stop
+      sleep(2);
+      if (pthread_mutex_lock(&stop_hop_mutex) != 0) {
+        printf("Error locking on stophop\n");
+        exit(1);
+      }
+      stop_hop = 1;
+      pthread_cond_signal(&stop_hop_cond);
+      if (pthread_mutex_unlock(&stop_hop_mutex) != 0) {
+        printf("Error unlocking on stophop\n");
+        exit(1);
+      }   
+
+      if (pthread_mutex_lock(&cmd_pcap_mutex) != 0) {
+        printf("Error locking command pcap mutext\n");
+        exit(1);
+      }
+      stop_pcap = 1;
+      if (pthread_cond_signal(&cmd_pcap_cond) != 0) {
+        printf("Error signaling command cond\n");
+        exit(1);
+      }
+      if (pthread_mutex_unlock(&cmd_pcap_mutex) != 0) {
+        printf("Error unlocking command pcap mutext\n");
+        exit(1);
+      } 
+
+
+      sleep(2);
+      //start again
+       stopped_hop = stopped_pcap = 0;
+      
+      if (pthread_create(&hopperThread, NULL, hop, NULL) != 0) {
+        printf("Error creating hopper thread\n");
+      }
+
+      if (pthread_mutex_lock(&cmd_pcap_mutex) != 0) {
+        printf("Error locking command pcap mutext\n");
+        exit(1);
+      }   
+      start_pcap = 1;
+      if (pthread_cond_signal(&cmd_pcap_cond) != 0) {
+        printf("Error signaling command cond\n");
+        exit(1);
+      }
+      if (pthread_mutex_unlock(&cmd_pcap_mutex) != 0) {
+        printf("Error unlocking start command mutext\n");
+        exit(1);
+      }   
+
+
+     
+
+      break;
+	
+
       case 's':
 
       memset(cmd,0,1024);

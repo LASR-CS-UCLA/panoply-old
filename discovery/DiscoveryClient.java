@@ -103,7 +103,7 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 	try {
 	    Socket sock = new Socket(InetAddress.getLocalHost(),10011);
 	    //	    BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(sock.getOutputStream()));
-	    sock.getOutputStream().write("s".getBytes());
+	    sock.getOutputStream().write("i".getBytes());
 	    sock.getOutputStream().flush();
 	    started = true;
 	    System.out.println("Waiting for connection from wificontroller.");

@@ -102,10 +102,8 @@ public class WirelessConfig {
 				    (target.managed == true ? "managed" : "ad-hoc"),
 				    "channel",
 				    new String(" " + target.channel)})).waitFor();
-	    PanoplyClient.qc.startTime = new String(" " + (new GregorianCalendar()).getTimeInMillis());
 	    System.out.println("Requesting DHCP address");
 	    getAddress(target);
-	    PanoplyClient.qc.dhcpTime = new String(" " + (new GregorianCalendar()).getTimeInMillis());
 	} catch (Exception ioe) {ioe.printStackTrace();}
      }    
 
@@ -194,7 +192,6 @@ public class WirelessConfig {
 
 	    }
 
-	    PanoplyClient.qc.ipsecTime = new String(" " + (new GregorianCalendar()).getTimeInMillis());
             } catch (Exception ioe) {ioe.printStackTrace();}
     }    
 

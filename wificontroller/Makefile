@@ -9,7 +9,7 @@ OBJS = $(subst .c,.o,$(SOURCES))
 
 
 INCLUDES =  -I/usr/local/include
-LIBS = -lpcap  -lpthread 
+LIBS = -L/usr/local/lib -lpcap  -lpthread 
 
 CFLAGS = -Wall -O3  #-ggdb -g3 # -DDEBUG #-Weffc++
 
