@@ -6,6 +6,8 @@ TARGETS = Sphere.class \
 	  SphereEvent.class \
 	  SphereEventListener.class \
 	  SphereJoinEvent.class \
+	  SphereConfirmJoinevent.class \
+	  SphereDiscoveryEvent.class \
 	  RegisteredListener.class \
 	  SphereConfirmJoinEvent.class \
           SphereListener.class \

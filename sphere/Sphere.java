@@ -32,6 +32,7 @@ public class Sphere extends HashMap implements Runnable {
     static private ServerSocket extSrvSock = null;                           
     
     protected Vector []eventListeners = new Vector[SphereEvent.NUM_EVENTS];
+    public SphereManager sm = null;
 
     public Sphere(String spherename, String ifc) {
 	iface = ifc;
@@ -117,7 +118,7 @@ public class Sphere extends HashMap implements Runnable {
 		localnet.setWEP(false);
 		localnet.setGateway(localadd);
 	    } catch (SocketException se) {se.printStackTrace();}
-
+	    sm = new SphereManager();
     }
     
     public void start() { //We need to start all normal sphere functions
@@ -190,7 +191,6 @@ public class Sphere extends HashMap implements Runnable {
     //notify listeners who have registered to hear a given
     //event
     public void notifyListeners(SphereEvent event) {
-	System.out.println("Notifying listeners re: event type " + event.eventtype);
 	Enumeration listeners = eventListeners[event.eventtype].elements();
 	while(listeners.hasMoreElements()) {
 	    System.out.println("Triggering listener.");
@@ -229,6 +229,7 @@ class ExtSphereMgr extends Thread {
     
     private ServerSocket extSrvSock = null;
     private Sphere localSphere = null;
+    
     
     public ExtSphereMgr(Sphere local) { 
 	localSphere = local; //get a handle back to the local sphere

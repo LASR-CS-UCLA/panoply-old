@@ -50,7 +50,7 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 	super(new Object());
 	localSphere = local;
 	spheres = new Hashtable();
-	sphereMgr = new SphereManager();
+	sphereMgr = localSphere.sm;
 	connectedNetworks = new Vector();
 	listeners = new Vector();
     }
@@ -148,12 +148,17 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 		    joined = true;
 		}
 
-
-		while((stop || joined) && !die && !join) {
-		    Thread.sleep(1000);
-		    if(sphereMgr.isConnected()) {
+		if((stop || joined) && !die && !join && sphereMgr.isConnected()) {
+		    System.out.println("Connected to local network.");
+		    localSphere.deliverEvent(new SphereDiscoveryEvent(SphereDiscoveryEvent.PHYSICAL_SPHERE_JOINED,new SphereHandle[] {
+			sphereMgr.getPhysicalSphere()
+		    }),null);
+		    while((stop || joined) && !die && !join) {
+			Thread.sleep(1000);
 			
 		    }
+		    
+
 		}
 		
 		//System.out.println("Checking for network join.");

@@ -51,6 +51,7 @@ public class AutoJoinPreferred extends Policy {
     long window;
     long timeout;
     long begin = 0;
+    boolean justjoined = false;
     public AutoJoinPreferred() {
 	String prefvalue = PanoplyClient.getProperty("AutoJoinPreferredSpheres");
 	window = PanoplyClient.getIntProperty("AutoJoinPreferredWindow",5000);
@@ -73,6 +74,7 @@ public class AutoJoinPreferred extends Policy {
 	if(time - begin > timeout) {
 	    min = -1;
 	    begin = time;
+	    justjoined = false;
 	}
 	if(time - begin > window) {
 	    min = -1;
@@ -84,9 +86,10 @@ public class AutoJoinPreferred extends Policy {
 		    else if(j < min) { min = j; net = i;}
 		}
 	    }
-	if(time - begin > window && min >-1) {
+	if(time - begin > window && min >-1 && !justjoined) {
 	    //System.out.println("Found preferred network : " + (String) (preferred.elementAt(min)));
 	    min = -1;
+	    justjoined = true;
 	    return net;
 	}
 	return -1;

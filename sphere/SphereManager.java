@@ -101,5 +101,9 @@ public class SphereManager {
 	else isConnected = hasPhysicalConnection();
 	return isConnected;
     }
+   
+    public SphereHandle getPhysicalSphere() {
+	return physicalSphere;
+	}
 
 }

@@ -92,11 +92,11 @@ void commandLoop(int sockfd) {
   if(newsockfd == -1) printf("Error accepting incoming connection.\n");
   else printf("Got incoming connection.\n");
   for ( ; ; ) {
-    
     memset(command,0,1024);
     /* get the command */
     n = read(newsockfd, command, 1024);
-    printf("-- Got command %s --\n", command);
+    if(n==0) exit(1);
+    printf("-- Read command %s of length %d\n", command,n);
     
     /* do some error checking */
     if (((struct sockaddr_in *) &cliadr)->sin_addr.s_addr != localH.s_addr) {
@@ -318,8 +318,6 @@ void commandLoop(int sockfd) {
       */
       
       configureCard(dev,command);
-      
-      
       break;
       
       case 'q':
@@ -362,7 +360,7 @@ void commandLoop(int sockfd) {
       break;
     default:
       printf("Error... invalid command specified\n");
-    }
+      }
 
   }
   
