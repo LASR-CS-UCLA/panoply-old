@@ -588,7 +588,6 @@ if(setwepkey) {
     if(ireq.u.encoding.length>IW_ENCODING_TOKEN_MAX) {printf("Wepkey too long!\n"); return;}
     
     ireq.u.encoding.flags = 1;
-    free(wepkey);
   }
     for(j = 0;j<500;j++) { //don't loop forever
       result = ioctl(fd, SIOCSIWENCODE, &ireq);
@@ -597,7 +596,8 @@ if(setwepkey) {
     }
     printf("set wepkey result: %d %d\n",result,j);
   
- 
+if(setwepkey)  
+    free(wepkey);
  
   if(setmode) {
     if(!mode)
