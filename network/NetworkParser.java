@@ -50,9 +50,11 @@ public class NetworkParser
   */
     public Network parse() {
 	Network network = new Network();
+
 	boolean seennetwork = false;
 	String token;
 	StringTokenizer st = new StringTokenizer(input,"<>=/ \0", false);
+	System.err.println("Parsing input " + input);
 	while(st.hasMoreTokens()) {
 	    token = st.nextToken();
 	    if(token.equals("network")) {
@@ -62,11 +64,10 @@ public class NetworkParser
 		    continue;
 		}
 	    }
-
+	    
 	    else  {
 		if (seennetwork && st.hasMoreTokens()) { 
-		    network.setAttr(token,st.nextToken());
-		    
+		    network.setAttr(token,getValue(st));
 		}
 		else { 
 		    byte b[] = token.getBytes();
@@ -74,6 +75,7 @@ public class NetworkParser
 		    //for(int i = 0; i<b.length; i++)
 		    //System.out.print(i + ":");
 		    //System.out.print("\n");
+		    network.touch();
 		    return network;
 		}
 	    }
@@ -82,6 +84,28 @@ public class NetworkParser
        
 	}
 	return network;
+    }
+
+    String getValue(StringTokenizer st) {
+	String value = null;
+	String partial;
+	boolean starts, ends;
+	
+	while(st.hasMoreTokens()) {
+	    partial = st.nextToken();
+	    starts = partial.startsWith("\"");
+	    ends = partial.endsWith("\"");
+	    if(starts && ends) return partial;
+	    if(starts && value == null) { value = partial; continue;}
+	    if(starts && value != null) return null; //throw unmatched quote 
+	    if(ends && value !=null) { value = value + " " + partial; return value; }
+	    if(ends && value ==null) return null; //throw unmatched quote
+	    if(!ends && !starts) { value = value + " " + partial; continue; }
+	
+	    
+	}
+
+	return null;
     }
 
 }

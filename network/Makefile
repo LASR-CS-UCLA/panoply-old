@@ -7,6 +7,7 @@ SUBDIRS =
 
 TARGETS = Network.class \
 	  NetworkParser.class \
+	  NetworkInputStream.class \
 
 PROJECT_DIR = ../
 

@@ -39,6 +39,8 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
     boolean die = false;
     boolean stop = false;
 
+
+
     public DiscoveryClient(SphereHandle local) {
 	super(new Object());
 	localSphere = local;
@@ -73,7 +75,8 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 	die = false;
 	sn = new SphereNotifier(sphereRenotification);
 	sn.addListener(this);
-	char cbuf[] = new char[1500];
+	byte cbuf[] = new byte[1500];
+
 	(new Thread(sn)).start();
 	try {
 	    Socket sock = new Socket(InetAddress.getLocalHost(),10011);
@@ -81,13 +84,15 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 	    sock.getOutputStream().write("s".getBytes());
 	    sock.getOutputStream().flush();
 	    System.out.println("Waiting for connection from wificontroller.");
-	    BufferedReader br = new BufferedReader(new InputStreamReader(sock.getInputStream()));
+	    NetworkInputStream nis = new NetworkInputStream(sock.getInputStream());
 	    Network innet;
+	    int nislen = 0;
 	    while(!die) {
 		while(!stop && !die) {
-		    while(br.ready()) {
-			br.read(cbuf,0,1500);
-			innet = Network.readIn(new String(cbuf));
+		    while(nis.available()>2) {
+			nislen = nis.read(cbuf,0,1500);
+			innet = Network.readIn(new String(cbuf,0,nislen));
+			System.out.println("Got network : " + innet.toString());
 			if(innet != null) { 
 			    innet.touch(); 
 			    heardPhysicalSphere(new SphereHandle(innet));

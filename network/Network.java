@@ -64,9 +64,9 @@ public class Network implements Serializable {
     
     public boolean networkEquals(Object o) {
 	Network n = (Network) o;
-	if((n.gateway!=null) && gateway!=null)
+	if(n.gateway!=null && gateway!=null)
 	    return gateway.equals(n.gateway);
-	else if((n.gateway == null) && gateway==null) return true;
+	else if(n.networkname != null && n.networkname.equals(networkname)) return true;
 	else return false;
     }
 
@@ -139,12 +139,12 @@ public class Network implements Serializable {
     
     public String writeOut() {
 	StringBuffer sb = new StringBuffer();
-	sb.append("<network name="+networkname);
-	sb.append(" channel="+channel);
-	sb.append(" managed="+managed);
-	sb.append(" gw="+gateway.toString());
-	sb.append(" answersdhcp="+answersdhcp);
-	sb.append(">");
+	sb.append("<network name=\""+networkname);
+	sb.append("\" channel=\""+channel);
+	sb.append("\" managed=\""+managed);
+	sb.append("\" gw=\""+gateway.toString());
+	sb.append("\" answersdhcp=\""+answersdhcp);
+	sb.append("\">");
 	
 	sb.append("</network>");
 	return new String(sb);
@@ -156,7 +156,7 @@ public class Network implements Serializable {
     }
     
     public void setAttr(String attr, String value) {
-	
+	value = value.substring(1,value.length()-1);
 	if(attr.equals("name")) networkname=value;
 	
 	if(attr.equals("channel")) channel=Integer.parseInt(value.trim());
@@ -167,7 +167,9 @@ public class Network implements Serializable {
 	
 	if(attr.equals("gw")) 
 	    try {
+		System.err.println("Setting gw to " + value);
 		gateway=InetAddress.getByName(value);
+		System.err.println(gateway);
 	    } catch (UnknownHostException uhe) {uhe.printStackTrace();}
 
 	if(attr.equals("managed")) answersdhcp=(value.equals("true") ? true : false);

@@ -195,7 +195,7 @@ void got_packet(unsigned char *args,
     bcopy(packet+38,essid,length);
     essid[length]='\0';
     networkdesc = malloc(64);
-    bytes = sprintf(networkdesc,"<network name=%s channel=%d managed=true>",essid,id);
+    bytes = sprintf(networkdesc,"<network name=\"%s\" channel=\"%d\" managed=\"false\">",essid,id);
     if(newsockfd !=0) write(newsockfd,networkdesc,bytes);
     free(networkdesc);
     free(essid);
