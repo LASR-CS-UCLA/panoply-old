@@ -1,4 +1,4 @@
-package qed.sphere;
+package panoply.sphere;
 
 public class RegisteredListener {
 

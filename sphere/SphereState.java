@@ -1,4 +1,4 @@
-package qed.sphere;
+package panoply.sphere;
 
 import java.io.*;
 import java.util.*;

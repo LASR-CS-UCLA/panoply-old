@@ -60,7 +60,7 @@ public class WirelessConfig {
 	if(monitoring && (monitor==false)) { 
 	    resetIface();
 	    monitoring = false;
-x	}
+	}
 	else if(!monitoring && (monitor==true)) {
 	    monitorIface();
 	    monitoring=true;

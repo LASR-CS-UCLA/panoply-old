@@ -5,10 +5,7 @@ JNIFLAGS = -jni
 
 SUBDIRS =
 
-TARGETS = WirelessConfig.class \
-	  Network.class \
-	  NetworkDHCPProbe.class \
-	  NetworkDHCPQuickProbe.class \
+TARGETS = Network.class \
 	  NetworkParser.class \
 
 PROJECT_DIR = ../

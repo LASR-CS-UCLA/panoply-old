@@ -1,0 +1,15 @@
+JAVAC_OPTS =  
+CLASS_PATH=$(CLASSPATH)
+
+.SUFFIXES: .java .class
+
+all::
+
+$(TARGETS): $(PROJECT_DIR)/javac
+
+include $(PROJECT_DIR)/Makefile.in
+
+.java.class:
+	@echo $(JAVAC) $(JAVAC_OPTS) $<
+	@(export CLASSPATH=$(CLASS_PATH); \
+	  $(JAVAC) $(JAVAC_OPTS) $<)

@@ -1,9 +1,9 @@
-package qed.sphere;
+package panoply.sphere;
 
 import java.util.*;
 
-import qed.discovery.*;
-import qed.network.*;
+import panoply.discovery.*;
+import panoply.network.*;
 
 public class SphereManager {
     protected boolean isConnected = false;

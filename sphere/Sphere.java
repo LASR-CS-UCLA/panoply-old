@@ -1,11 +1,11 @@
-package qed.sphere;
+package panoply.sphere;
 
 import java.net.*;
 import java.util.*;
 import java.io.*;
 
-import qed.discovery.*;
-import qed.network.*;
+import panoply.discovery.*;
+import panoply.network.*;
 
 
 public class Sphere extends HashMap implements Runnable {

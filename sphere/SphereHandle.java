@@ -1,6 +1,6 @@
-package qed.sphere;
+package panoply.sphere;
 
-import qed.network.*;
+import panoply.network.*;
 import java.io.*;
 import java.util.*;
 import java.net.*;

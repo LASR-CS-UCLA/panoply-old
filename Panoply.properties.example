@@ -1,0 +1,6 @@
+SphereName=Polo
+Distribution=LinuxRH90
+NetworkDevice=eth0
+NetworkDevice1=eth0
+InterfaceClass=qed.iface.SwingInterface
+DeviceClass=portable

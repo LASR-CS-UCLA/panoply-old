@@ -1,0 +1,28 @@
+#####
+# Step 1: Where is Java?
+#
+# Note that this section is optional.  Java will (hopefully) be found in your 
+# path if it isn't specified here.
+#
+
+# Optional: What program should I use for javac (can be absolute or relative)?
+
+JAVAC=jikes
+# Optional: Where is Java on your system?
+JAVA_HOME = 
+
+#####
+# Step 2: Where is the supporting software?
+#
+
+# Where is perl installed?
+PERL=/usr/bin/perl
+
+# Where should most of the files be put
+HOME_INSTALL_DIR = /usr/local/Conductor
+
+# Where should the symlink for the main Conductor script be placed?
+BIN_INSTALL_DIR = /usr/local/sbin
+
+# Where should the rc script be installed?
+RC_INSTALL_DIR = /etc/rc.d/init.d
