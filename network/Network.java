@@ -5,7 +5,7 @@ import java.lang.*;
 import java.net.*;
 import java.util.*;
 
-import qed.util.*;
+import panoply.util.*;
 
 public class Network implements Serializable {
 

@@ -1,0 +1,7 @@
+Install Java
+Fix jni_md.h issue 
+Install libpcap
+
+Install libpcap-dev
+
+Install panoply into common location and add entry to class path.
