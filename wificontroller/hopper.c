@@ -323,7 +323,6 @@ void *hop() {
   //this will be the channel scanning interval, currently 0.2 sec
   struct timeval interval = {0, 200000};
 
-  printf("Starting hopper!\n");
 
   //this sets up the kchannel scanning stuff
   resetMonitor();
@@ -340,7 +339,6 @@ void *hop() {
     while (stop_hop == 0)
       pthread_cond_wait(&stop_hop_cond, &stop_hop_mutex);
     
-    printf("Stopping hopper!\n");
     stop_hop = 0;
   
     if (pthread_mutex_unlock(&stop_hop_mutex) != 0) {
