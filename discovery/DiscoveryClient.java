@@ -184,12 +184,13 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 		    while((stop || joined) && !die && !join) {
 			t2 = (new Date()).getTime();
 			bytesread = ist.read(cbuf,0,ist.available());
-			System.out.println( new String(cbuf));
+			//System.out.println( new String(cbuf));
 			diff = t2-t1;
-			System.out.println("bytesread: " + bytesread + " diff: " + diff);
+			//System.out.println("bytesread: " + bytesread + " diff: " + diff);
 			if(t1 != 0) {
 			    if((t2-t1) > 2000 && bytesread == 0)  {
-				System.out.println("t1: " + t1 + " t2: " + t2); 
+				//System.out.println("t1: " + t1 + " t2: " + t2); 
+				System.out.println("Lost connection to network, attempt to rediscover.");
 				go(); 
 			    }
 			}
