@@ -29,8 +29,10 @@ public class NetworkUtils {
     public static InetAddress getDefaultGateway(String dev) {
 	File fp = new File("/proc/net/route");
 	Vector routes = null;
-	
+        int except = 1;
+	do {
 	try {
+	    if(except==0) Thread.sleep(500);
 	    FileInputStream fis = new FileInputStream(fp);
 	    BufferedReader br = new BufferedReader(new InputStreamReader(fis));
 	    routes = new Vector();
@@ -38,7 +40,11 @@ public class NetworkUtils {
 	while(br.ready()) {
 	    routes.addElement(br.readLine());
 	}
-	} catch (Exception e) {System.err.println("NetworkUtils: Error reading /proc/net/route !!"); }
+	} catch (Exception e) {
+	    except = 0;
+	    System.err.println("NetworkUtils: Error reading /proc/net/route--retrying"); 
+	}
+	} while(except == 0);
 	
 	Enumeration routeenum = routes.elements();
 	while(routeenum.hasMoreElements()) {
@@ -54,7 +60,7 @@ public class NetworkUtils {
 		try{ 
 		gwip = InetAddress.getByAddress(iparray);
 		} catch (UnknownHostException uhe) {};
-		System.out.println("IP: " + getBoundAddress(dev) + " Gateway: " + gwip);
+		//System.out.println("IP: " + getBoundAddress(dev) + " Gateway: " + gwip);
 		return gwip;
 	    }
 	}
@@ -71,16 +77,23 @@ public class NetworkUtils {
     public static boolean hasDefaultGateway(String dev) {
 	File fp = new File("/proc/net/route");
 	Vector routes = null;
-	
-	try {
-	    FileInputStream fis = new FileInputStream(fp);
-	    BufferedReader br = new BufferedReader(new InputStreamReader(fis));
-	    routes = new Vector();
-	    br.readLine();
-	while(br.ready()) {
-	    routes.addElement(br.readLine());
-	}
-	} catch (Exception e) {System.err.println("NetworkUtils: Error reading /proc/net/route !!"); }
+        int except = 1;
+	do {
+	    try {
+		if(except==0) Thread.sleep(500);
+		FileInputStream fis = new FileInputStream(fp);
+		BufferedReader br = new BufferedReader(new InputStreamReader(fis));
+		routes = new Vector();
+		br.readLine();
+		while(br.ready()) {
+		    routes.addElement(br.readLine());
+		}
+	    } catch (Exception e) {
+
+		System.err.println("NetworkUtils: Error reading /proc/net/route --retrying"); 
+		return hasDefaultGateway(dev);
+	    }
+	} while (except == 0);
 	
 	Enumeration routeenum = routes.elements();
 	while(routeenum.hasMoreElements()) {

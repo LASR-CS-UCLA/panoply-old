@@ -381,8 +381,8 @@ resend:
 	if (i == 0 && !(options & F_QUIET)) {
 		if (options & F_FLOOD)
 			write(STDOUT_FILENO, "E", 1);
-		else
-			perror("ping: sendmsg");
+		//else
+		  //perror("ping: sendmsg");
 	}
 	tokens = 0;
 	return SCHINT(interval);
@@ -765,10 +765,12 @@ restamp:
 				break;
 			}
 		}
-		sprintf(pingmsg,"%s>",pingmsg);
-		//printf("Sending msg: %s\n",pingmsg);
-		if(newsockfd !=0 && clear_to_send == 1) 
+		sprintf(pingmsg,"%s>\n",pingmsg);
+		//printf("Sending msg: %s",pingmsg);
+		if(newsockfd !=0 && clear_to_send == 1) { 
 		  write(newsockfd,pingmsg,strlen(pingmsg));
+		  //fflush(newsockfd);
+		}
 		free(pingmsg);
 	}
 	return 0;

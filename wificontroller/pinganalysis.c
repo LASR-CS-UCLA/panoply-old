@@ -56,6 +56,9 @@ static void pr_icmph(__u8 type, __u8 code, __u32 info, struct icmphdr *icp);
 //the mutex for this thread
 pthread_mutex_t ping_mutex = PTHREAD_MUTEX_INITIALIZER; 
 
+//cleanup handler
+void pingCleanup();
+
 extern int newsockfd;
 
 u_char outpack[0x10000];
@@ -72,6 +75,7 @@ int cmsg_len;
 
 void *pingAnalysis(void *cmd) {
   char *command = (char *) cmd;
+  fprintf(stdout,"pingThread: got command %s\n",command);
   char *ip; //array to hold IP address
   char *intervalstr;
   int i,j; //counter variables
@@ -89,6 +93,7 @@ void *pingAnalysis(void *cmd) {
   char hnamebuf[MAXHOSTNAMELEN];
   
   pthread_mutex_lock(&ping_mutex); //lock down the ping mutex
+  pthread_cleanup_push(pingCleanup,NULL);
   icmp_sock = socket(AF_INET, SOCK_RAW, IPPROTO_ICMP);
   socket_errno = errno;
   source.sin_family = AF_INET;
@@ -109,7 +114,9 @@ void *pingAnalysis(void *cmd) {
       length = (j-i)+1; //j points at the last character
       ip = malloc(sizeof(char)*(length+1));
       strncpy(ip,command+i,length);
-      command[length] = '\0';
+      
+      ip[length] = '\0';
+      fprintf(stdout,"pingThread: extracted IP: %s\n",ip);
       setip = 1;
       i = j+1; //move pointer to comma
       break;
@@ -227,16 +234,19 @@ void *pingAnalysis(void *cmd) {
     
 }
 
-void maing(int argc, char** argv) {
-  pingAnalysis(argv[1]);
+void pingCleanup() {
+  pthread_mutex_unlock(&ping_mutex);
+}
 
-}  
-
-void cleanupPing() {
-  //check if thread is live
-  //if so, kill it
-
-
+void checkAndStopPing() {
+  //check if thread is live, and if so, stop it.
+  if(pingThread != 0) { 
+    fprintf(stderr,"canceling pingThread\n");
+    pthread_cancel(pingThread);
+    //sigexit(1);
+    pthread_join(pingThread,NULL);
+    pingThread = 0;
+  }
 }
 
 /*

@@ -50,10 +50,10 @@ void *pcapStart() {
     while (start_pcap == 0 && stop_pcap ==0 && quit_pcap == 0)
       pthread_cond_wait(&cmd_pcap_cond, &cmd_pcap_mutex);
     
-    printf("Got a command: %d %d\n",start_pcap, state);
+    //printf("Got a command: %d %d\n",start_pcap, state);
     
     if(start_pcap == 1 && state == 0) {
-      printf("Starting pcap loop.\n");
+      //printf("Starting pcap loop.\n");
       if (pthread_create(&pcapLoopThread, NULL, pcapDoLoop, NULL) != 0) {
 	printf("error creating pcap thread \n");
       }
@@ -62,7 +62,7 @@ void *pcapStart() {
     }
     
     else if(stop_pcap == 1 && state == 1) {
-      printf("Got pcap stop! Attempting to stop!\n");
+      //printf("Got pcap stop! Attempting to stop!\n");
 
       //pcap_close(pcap_handle);
 
@@ -70,12 +70,12 @@ void *pcapStart() {
       state = 0;      
       pthread_cancel(pcapLoopThread);
       //      pthread_join(pcapLoopThread, NULL);
-      printf("canceled pcapLoopThread\n");
+      //printf("canceled pcapLoopThread\n");
       stopped_pcap = 1;
     }
 
     else if (quit_pcap == 1) { /* messy... will it work? */
-      printf("Got pcap quit! Attempting to shutdown\n");
+      //      printf("Got pcap quit! Attempting to shutdown\n");
       pthread_mutex_unlock(&cmd_pcap_mutex);
       quit_pcap = 0;
 
@@ -110,7 +110,7 @@ void * pcapDoLoop() {
   bpf_u_int32 mask;                   /* The netmask of our sniff device */
   bpf_u_int32 net;                    /* The IP of our sniffing device */
   
-  printf("pcap do loop beginning\n");
+  //printf("pcap do loop beginning\n");
   
 
   pthread_mutex_lock(&pcap_mutex);
@@ -131,11 +131,11 @@ void * pcapDoLoop() {
     exit(1);
   }
 
-  printf("pcapDoLoop: got netmask\n");
+  //printf("pcapDoLoop: got netmask\n");
 
   /* open the pcap handler, dev, BUFSIZE, promisc, timout, errbuf */
   
-  printf("pcapDoLoop: attempting to open device %s\n",dev);
+  //printf("pcapDoLoop: attempting to open device %s\n",dev);
   
   pcap_handle = pcap_open_live(dev, BUFSIZE, 1, 0, pcap_errbuf);
   pthread_cleanup_push(pcapCleanup,(void *) pcap_handle);
@@ -146,14 +146,14 @@ void * pcapDoLoop() {
   }
   
   
-  printf("pcapDoLoop: opened pcap handler\n");
+  //printf("pcapDoLoop: opened pcap handler\n");
   /* compile */
   if (pcap_compile(pcap_handle, &pcap_filter, pcap_filter_s, 0, net) == -1) {
     printf("pcap error compipling filter\n %s\n:", pcap_geterr(pcap_handle));
     exit(1);
   }
   
-  printf("pcapDoLoop: compiled pcap rule\n");
+  //printf("pcapDoLoop: compiled pcap rule\n");
   /* set filter */
 
   if (pcap_setfilter(pcap_handle, &pcap_filter) == -1) {
@@ -161,11 +161,11 @@ void * pcapDoLoop() {
     exit(1);
   }
 
-  printf("pcapDoLoop: set pcap filter, calling pcap_loop\n");
+  //printf("pcapDoLoop: set pcap filter, calling pcap_loop\n");
 
   pcap_loop(pcap_handle,-1, got_packet, NULL);
 
-  printf("pcapDoLoop: closing handle\n");
+  //printf("pcapDoLoop: closing handle\n");
     
   pcap_close(pcap_handle);
   pthread_mutex_unlock(&pcap_mutex);

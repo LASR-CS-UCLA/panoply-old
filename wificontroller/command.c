@@ -148,7 +148,7 @@ void commandLoop(int sockfd) {
 
 
       //stop
-      
+
 	sleep(2);
       if (pthread_mutex_lock(&stop_hop_mutex) != 0) {
         printf("Error locking on stophop\n");
@@ -207,34 +207,34 @@ void commandLoop(int sockfd) {
 	
 
       case 's':
-
-      memset(cmd,0,1024);
-      sprintf(cmd,"/usr/bin/killall dhclient"); 
-      system(cmd);
-
-      printf("Got start command\n");
-      stopped_hop = stopped_pcap = 0;
-      
-      if (pthread_create(&hopperThread, NULL, hop, NULL) != 0) {
-        printf("Error creating hopper thread\n");
-      }
-
-      if (pthread_mutex_lock(&cmd_pcap_mutex) != 0) {
-        printf("Error locking command pcap mutext\n");
-        exit(1);
-      }   
-      start_pcap = 1;
-      if (pthread_cond_signal(&cmd_pcap_cond) != 0) {
-        printf("Error signaling command cond\n");
-        exit(1);
-      }
-      if (pthread_mutex_unlock(&cmd_pcap_mutex) != 0) {
-        printf("Error unlocking start command mutext\n");
-        exit(1);
-      }   
-
-
-      break;
+	checkAndStopPing();
+	memset(cmd,0,1024);
+	sprintf(cmd,"/usr/bin/killall dhclient"); 
+	system(cmd);
+	
+	printf("Got start command\n");
+	stopped_hop = stopped_pcap = 0;
+	
+	if (pthread_create(&hopperThread, NULL, hop, NULL) != 0) {
+	  printf("Error creating hopper thread\n");
+	}
+	
+	if (pthread_mutex_lock(&cmd_pcap_mutex) != 0) {
+	  printf("Error locking command pcap mutext\n");
+	  exit(1);
+	}   
+	start_pcap = 1;
+	if (pthread_cond_signal(&cmd_pcap_cond) != 0) {
+	  printf("Error signaling command cond\n");
+	  exit(1);
+	}
+	if (pthread_mutex_unlock(&cmd_pcap_mutex) != 0) {
+	  printf("Error unlocking start command mutext\n");
+	  exit(1);
+	}   
+	
+	
+	break;
     case 'x':
       printf("Got Stop command\n");
 
@@ -269,7 +269,7 @@ void commandLoop(int sockfd) {
       
       case 'j'://join a network
 	//lock the stop mutex
-
+	checkAndStopPing();
 	if(!stopped_hop) {
 	  if (pthread_mutex_lock(&stop_hop_mutex) != 0) {
 	    printf("Error locking on stophop\n");
@@ -321,6 +321,7 @@ void commandLoop(int sockfd) {
       break;
       
       case 'p': //liveness testing via inline ping
+	checkAndStopPing();
 	for(i=1;i<1024;i++) {
 	  if(command[i] == '|') break;
 	}
@@ -334,7 +335,7 @@ void commandLoop(int sockfd) {
 
       case 'q':
       printf("Got command q... quiting\n");
-
+      checkAndStopPing();
       if (pthread_mutex_lock(&stop_hop_mutex) != 0) {
         printf("Error locking on stophop\n");
         exit(1);

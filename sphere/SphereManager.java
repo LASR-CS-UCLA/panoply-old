@@ -101,6 +101,10 @@ public class SphereManager {
 	else isConnected = hasPhysicalConnection();
 	return isConnected;
     }
+    
+    public void disconnect() {
+	isConnected = false;
+    }
    
     public SphereHandle getPhysicalSphere() {
 	return physicalSphere;

@@ -71,9 +71,13 @@ public class AutoJoinPreferred extends Policy {
     
     public int discoveryEvent(Vector spheres) {
 	long time = System.currentTimeMillis();
+	if(spheres.size()<1) return -1;
 	if(time - begin > timeout) {
 	    min = -1;
 	    begin = time;
+	    System.out.println("begin time: " + begin + "\nspheres: ");
+	    for(int i = 0; i< spheres.size(); i++) 
+		System.out.println( (SphereHandle) (spheres.elementAt(i)));
 	    justjoined = false;
 	    return -1;
 	}
@@ -89,7 +93,8 @@ public class AutoJoinPreferred extends Policy {
 		}
 	    }
 	if(((time - begin) > window) && min >-1 && !justjoined) {
-	    //System.out.println("Found preferred network : " + (String) (preferred.elementAt(min)) + "begin: " + begin + " time: " + time + " diff: " + (time-begin) ) ;
+	    System.out.println("Found preferred network : " + (String) (preferred.elementAt(min)) + "begin: " + begin + " time: " + time + " diff: " + (time-begin) ) ;
+
 	    min = -1;
 	    justjoined = true;
 	    begin = 0;

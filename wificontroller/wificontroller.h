@@ -54,8 +54,7 @@ void got_packet(unsigned char *args,
 
 /* ping liveness detection */
 void *pingAnalysis (void *);
-void cleanupPing();
-
+void checkAndStopPing();
 
 /* hopper stuff */ /* MAKE MORE EFFICIENT!!! */
 void *hop();
