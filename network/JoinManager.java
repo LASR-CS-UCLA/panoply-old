@@ -4,6 +4,7 @@ import panoply.client.*;
 import panoply.sphere.*;
 import panoply.log.*;
 
+
 public class JoinManager implements Runnable {
     int timeout = PanoplyClient.getIntProperty("JoinManagerTimeout",10000);
     SphereManager sphereMgr = null;

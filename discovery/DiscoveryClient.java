@@ -5,6 +5,7 @@ import java.io.*;
 import java.lang.*;
 import java.net.*;
 import java.util.*;
+import java.applet.*;
 
 import panoply.client.*;
 import panoply.iface.*;
@@ -170,6 +171,11 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 		    lm = new LivenessManager(sock,localSphereHandle,sphereMgr);
 		    lmt = new Thread(lm);
 		    lmt.start();
+		    try {
+			java.applet.AudioClip clip = java.applet.Applet.newAudioClip(new URL("file:wildeep.wav"));
+			clip.play();
+		    } catch (MalformedURLException mue) {mue.printStackTrace();}
+
 		    while((stop || joined) && !die && !join && sphereMgr.isConnected()) {
 			try {
 			    Thread.sleep(500);

@@ -1,0 +1,3 @@
+#!/bin/sh
+	java panoply.sphere.SphereDiscoveryEvent 3
+
