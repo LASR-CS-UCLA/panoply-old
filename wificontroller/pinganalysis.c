@@ -75,7 +75,6 @@ int cmsg_len;
 
 void *pingAnalysis(void *cmd) {
   char *command = (char *) cmd;
-  fprintf(stdout,"pingThread: got command %s\n",command);
   char *ip; //array to hold IP address
   char *intervalstr;
   int i,j; //counter variables
@@ -116,7 +115,6 @@ void *pingAnalysis(void *cmd) {
       strncpy(ip,command+i,length);
       
       ip[length] = '\0';
-      fprintf(stdout,"pingThread: extracted IP: %s\n",ip);
       setip = 1;
       i = j+1; //move pointer to comma
       break;
