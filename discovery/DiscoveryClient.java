@@ -96,9 +96,13 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 
     
     public void go() {
+	sphereMgr.clearLocalSpheres();
+	disMsg.set(sphereMgr.getLocalSpheres());
+	notifyListeners();
 	stop = false;
 	join = false;
 	joined = false;
+
     }
     
     /**

@@ -187,6 +187,6 @@ public class Network implements Serializable {
     }
     
     public String toString() {
-	return (new String(networkname+"/"+channel+"/"+macaddr+"/"+gateway));
+	return (new String(networkname+"/"+channel+"/"+macaddr+"/"+timeseen));
     }	
 }
