@@ -4,5 +4,5 @@ gnome-sudo echo
 sudo killall -9 wificontroller
 sudo $PANOPLY_HOME/wificontroller/wfcontroller.sh  &
 sleep 1
-java panoply.client.PanoplyClient 
+java -server panoply.client.PanoplyClient 
 #nice -n -15 java panoply.client.PanoplyClient 

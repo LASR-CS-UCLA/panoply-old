@@ -78,7 +78,7 @@ public class SphereLog {
 	while(keys.hasNext()) {
 	String key = (String) keys.next();
 	int stat[] = (int []) get(key);
-	System.out.println("MAC: " + key + " connected " + stat[0] + " tried " + stat[1]);	
+	System.out.println("MAC: " + key + " connected " + stat[0] + " tried " + stat[1] + " rate " + ((float) stat[0]/(float) stat[1])*100 );	
 	}
 } 
     public static void main(String args[]) {
