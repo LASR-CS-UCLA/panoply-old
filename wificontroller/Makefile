@@ -16,7 +16,9 @@ CFLAGS = -Wall  #-ggdb -g3 # -DDEBUG #-Weffc++
 VERSION = 0.0000001
 
 
-all: $(OBJS)
+all:: wificontroller
+
+wificontroller: $(OBJS)
 	$(CC) $(CFLAGS) -o wificontroller $(OBJS) $(LIBS)
 
 depend:
