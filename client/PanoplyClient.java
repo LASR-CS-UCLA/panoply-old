@@ -9,6 +9,7 @@ import panoply.policy.*;
 import panoply.discovery.DiscoveryClient;
 import panoply.discovery.DiscoveryMessage;
 import panoply.sphere.*;
+import panoply.network.*;
 import panoply.util.*;
 
 /**
@@ -38,7 +39,9 @@ public class PanoplyClient implements EventListener {
     public static String nmapTime;
 
     public static Sphere sphere;
- 
+
+    public static NetworkConfig nc;
+
   /**
    * This _MUST_ be implemented by whatever wants to receive the
    * events from the EDTargetProcessor
@@ -279,6 +282,8 @@ public class PanoplyClient implements EventListener {
       sphere = new Sphere(getProperty("SphereName"),getProperty("NetworkDevice"));
       Thread spherethread = new Thread(sphere);
       spherethread.start();
+
+      nc = new NetworkConfig();
       dc =  new DiscoveryClient(sphere.getLocalHandle());
       //dc.setSphereTimeout(600000);
       

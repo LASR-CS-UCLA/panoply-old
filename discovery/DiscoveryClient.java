@@ -139,7 +139,7 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 		//System.out.println("Checking for join.");
 		if(join) {
 
-		    wlconfigstr = new String("j"+joinnet.joinArgs()+"|");
+		    wlconfigstr = new String("j"+joinnet.joinArgs()+",|");
 		    //System.out.println("Joining network " + wlconfigstr);
 		    sock.getOutputStream().write(wlconfigstr.getBytes());
 		    sock.getOutputStream().flush();

@@ -1,10 +1,11 @@
-SphereName=Gagarin
-Distribution=Debian
+SphereName=Marco
+Distribution=LinuxFedora
 NetworkDevice=eth1
-NetworkDevice1=eth1
 InterfaceClass=panoply.iface.SwingInterface
 PolicyClass=panoply.policy.AutoJoinPreferred
-AutoJoinPreferredSpheres=UCLAWLAN
-AutoJoinPreferredWindow=000
-AutoJoinPreferredTimeout=5000
+AutoJoinPreferredSpheres=panoply,WaveLAN Network,UCLAWLAN,saltair,linksys,default
+AutoJoinPreferredWindow=4000
+AutoJoinPreferredTimeout=7000
+NetworkConfig=WaveLAN Network,wep,12345678;default,wep,off
 DeviceClass=portable
+

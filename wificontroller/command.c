@@ -148,7 +148,7 @@ void commandLoop(int sockfd) {
 
 
       //stop
-      /*
+      
 	sleep(2);
       if (pthread_mutex_lock(&stop_hop_mutex) != 0) {
         printf("Error locking on stophop\n");
@@ -177,9 +177,9 @@ void commandLoop(int sockfd) {
 
 
       sleep(2);
-      */
+
       //start again
-      /*
+
       stopped_hop = stopped_pcap = 0;
       
       if (pthread_create(&hopperThread, NULL, hop, NULL) != 0) {
@@ -200,7 +200,7 @@ void commandLoop(int sockfd) {
         printf("Error unlocking start command mutext\n");
         exit(1);
       }   
-	*/
+
       clear_to_send = 1;
 
       break;
@@ -380,9 +380,19 @@ void configureCard(char *device, char *args) {
   int *ptr;
   int i,j=0;
   char *essid;
+  char *wepkey;
+  char *ip;
+  char *gw;
   int channel;
   int mode;
-  
+  int setessid = 0;
+  int setwepkey = 0;
+  int setchannel = 0;
+  int setmode = 0;
+  int setip = 0;
+  int setgw = 0;
+
+
   
   if(fd == -1) {
     fd = socket(AF_INET, SOCK_STREAM, 0);
@@ -391,59 +401,139 @@ void configureCard(char *device, char *args) {
   }
   
   strcpy(ireq.ifr_ifrn.ifrn_name, device);
-  ioctl (fd,SIOCIWFIRSTPRIV +0x1, &ireq);
+  ioctl (fd,SIOCIWFIRSTPRIV +0x1, &ireq); //reset the card
 
-  //Parse essid
-  if(args[1] != 'e') {printf("No essid %c.\n",args[1]); return;}
-  for(i=3;i<1024;i++) {
-    if(args[i]==',') {i--; break;}
+  printf("Parsing arguments.\n");
+  //Parse arguments
+  for(i=1;i<1024;i++) { //get attribute
+    switch (args[i]) {
+      
+    case '|':
+      i=1024;
+      break;
+      
+    case 'e':  //ESSID
+      printf("Parsed essid tag\n");
+     
+      i+=2;
+      for(j=i;j<1024;j++) {
+	if(args[j]==',') {j--; break;}
+      }
+      
+      printf("Found essid of length %d.\n",(j-i)+1);
+      essid = malloc(sizeof(char)*(j-i)+2);
+      strncpy(essid,args+i,j-i+1);
+      essid[j-i+1] = '\0';
+      printf("essid: %s\n",essid);
+      setessid = 1;
+      
+      i = j+1;
+      break; 
+    case 'w': //WEP key
+      i+=2;
+      for(j=i;j<1024;j++) {
+	if(args[j]==',') {j--; break;}
+      }
+      
+      printf("Found wepkey of length %d.\n",(j-i)+1);
+      wepkey = malloc(sizeof(char)*(j-i)+2);
+      strncpy(wepkey,args+i,j-i+1);
+      wepkey[j-i+1] = '\0';
+      printf("wepkey: %s\n",wepkey);
+      setwepkey = 1;
+      
+      i = j+1;
+      break;
+      
+    case 'm': //mode
+      i++; //skip comma delimiter
+      mode = args[++i];
+      mode = mode - '0';
+      printf("mode: %d\n",mode);
+      i++;
+      setmode = 1;
+      break;
+      
+    case 'c': //set channel
+      i++;
+      channel = args[++i]; 
+      channel = channel -'0';
+      printf("channel: %d\n",channel);
+      
+      i++;
+      setchannel = 1;
+      break;
+      
+    case 'i': //static IP
+      for(j=i;j<1024;j++) {
+	if(args[j]==',') {j--; break;}
+      }
+      i=j+1;
+      break;
+      
+    case 'g': //static gateway
+      for(j=i;j<1024;j++) {
+	if(args[j]==',') {j--; break;}
+      }
+      i=j+1;
+      break;
+    default: 
+      break;
+    }
   }
+    
   
-  printf("Found essid of length %d.\n",i-2);
-  essid = malloc(sizeof(char)*(i-1));
-  strncpy(essid,args+3,i-2);
-  essid[i-2] = '\0';
-  printf("essid: %s\n",essid);
-  
-  if(args[++i]!=',') return;
-  if(args[++i]!='m') return;
-  if(args[++i]!=',') return;
+  if(setessid) {
 
-  mode = args[++i];
-  mode = mode - '0';
-  printf("mode: %d\n",mode);
-  if(mode == 1) {
-    if(args[++i]!=',') return;
-    if(args[++i]!='c') return; 
-    channel = args[++i]; 
-    printf("channel: %d\n",channel);
+    ireq.u.essid.pointer = (caddr_t) essid;
+    ireq.u.essid.length = strlen(essid);
+    
+    if(ireq.u.essid.length>IW_ESSID_MAX_SIZE) {printf("ESSID too long!\n"); return;}
+    
+    ireq.u.essid.flags = 1;
+    
+    for(j = 0;j<500;j++) { //don't loop forever
+      result = ioctl(fd, SIOCSIWESSID, &ireq);
+      if(result!=-1) break;
+      usleep(2000);
+    }
+    printf("essid result: %d %d\n",result,j);
   }
-  
+ 
 
-  ireq.u.essid.pointer = (caddr_t) essid;
-  ireq.u.essid.length = strlen(essid);
-  
-  if(ireq.u.essid.length>IW_ESSID_MAX_SIZE) {printf("ESSID too long!\n"); return;}
+if(setwepkey) {
 
-  ireq.u.essid.flags = 1;
-  
-  for(j = 0;j<500;j++) { //don't loop forever
-    result = ioctl(fd, SIOCSIWESSID, &ireq);
-    if(result!=-1) break;
-    usleep(2000);
+
+    ireq.u.encoding.pointer = (caddr_t) wepkey;
+    ireq.u.encoding.length = strlen(wepkey);
+    
+    if(ireq.u.encoding.length>IW_ENCODING_TOKEN_MAX) {printf("Wepkey too long!\n"); return;}
+    
+    ireq.u.encoding.flags = 1;
+    
+    for(j = 0;j<500;j++) { //don't loop forever
+      result = ioctl(fd, SIOCSIWENCODE, &ireq);
+      if(result!=-1) break;
+      usleep(2000);
+    }
+    printf("set wepkey result: %d %d\n",result,j);
   }
-  printf("essid result: %d %d\n",result,j);
+ 
+ 
+  if(setmode) {
+    if(!mode)
+      ireq.u.mode = IW_MODE_INFRA;
+    else
+      ireq.u.mode = IW_MODE_ADHOC;
+    
+    
+    result = ioctl(fd, SIOCSIWMODE, &ireq);
+    printf("setting mode: %d\n",result);
+  }
 
-  if(!mode)
-    ireq.u.mode = IW_MODE_INFRA;
-  else
-    ireq.u.mode = IW_MODE_ADHOC;
   
-  
-  result = ioctl(fd, SIOCSIWMODE, &ireq);
-  printf("setting mode: %d\n",result);
   free(essid);
-}
+  }
 
 
 

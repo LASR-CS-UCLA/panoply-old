@@ -6,6 +6,7 @@ import java.net.*;
 import java.util.*;
 
 import panoply.util.*;
+import panoply.client.*;
 
 public class Network implements Serializable {
 
@@ -24,7 +25,7 @@ public class Network implements Serializable {
     InetAddress gateway = null;
     byte []macaddr = new byte[] {0,0,0,0,0,0};
     Vector members = new Vector();
-
+    
     public Network() {
 
     }
@@ -153,7 +154,9 @@ public class Network implements Serializable {
     
     static public Network readIn(String netdesc) {
 	NetworkParser np = new NetworkParser(netdesc);
-	return np.parse();
+	Network newnet = np.parse();
+		
+	return newnet;
     }
     
     public void setAttr(String attr, String value) {
@@ -178,7 +181,7 @@ public class Network implements Serializable {
     }
     
     public String joinArgs() {
-
+	
 	StringBuffer sb = new StringBuffer();
 	sb.append("e,");
 	sb.append(networkname);
@@ -187,7 +190,9 @@ public class Network implements Serializable {
 	//sb.append(networkMode());
 	//if(managed) return new String(sb);
 	//else sb.append(" channel " + channel);
+	if(PanoplyClient.qc.nc.hasEntry(this)) sb.append(PanoplyClient.qc.nc.getExtraJoinArgs(this));
 	return new String(sb);
+	
     }
     
     public String toString() {
