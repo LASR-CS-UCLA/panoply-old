@@ -1,4 +1,4 @@
-package qed.network;
+package panoply.network;
 
 import java.io.*;
 import java.net.*;

@@ -1,4 +1,4 @@
-package qed.network;
+package panoply.network;
 
 import java.net.*;
 import java.io.*;
@@ -6,7 +6,7 @@ import java.util.Random;
 import java.util.StringTokenizer; 
 import edu.bucknell.net.JDHCP.*;
 
-import qed.sphere.*;
+import panoply.sphere.*;
 
 //----------------------------------------------------------------
 // Network DHCP Probe: Joins a network, sends a DISCOVER packet

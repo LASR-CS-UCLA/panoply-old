@@ -1,10 +1,10 @@
-package qed.network;
+package panoply.network;
 
 import java.io.*;
 import java.util.*;
 import java.net.*;
 
-import qed.client.*;
+import panoply.client.*;
 
 public class WirelessConfig {
     String iface;
@@ -60,7 +60,7 @@ public class WirelessConfig {
 	if(monitoring && (monitor==false)) { 
 	    resetIface();
 	    monitoring = false;
-	}
+x	}
 	else if(!monitoring && (monitor==true)) {
 	    monitorIface();
 	    monitoring=true;
