@@ -34,6 +34,7 @@ extern char* dev;
 
 extern int start_pcap; 
 extern int stop_pcap;
+extern int stopped_pcap;
 extern int quit_pcap;
 
 extern pthread_mutex_t cmd_pcap_mutex;
@@ -59,6 +60,7 @@ int cardType;
 #endif
 
 extern int stop_hop;
+extern int stopped_hop;
 extern pthread_mutex_t stop_hop_mutex;
 extern pthread_cond_t stop_hop_cond;
 

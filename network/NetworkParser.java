@@ -53,8 +53,7 @@ public class NetworkParser
 
 	boolean seennetwork = false;
 	String token;
-	StringTokenizer st = new StringTokenizer(input,"<>=/ \0", false);
-	System.err.println("Parsing input " + input);
+	StringTokenizer st = new StringTokenizer(input,"<>= \0\r\n", false);
 	while(st.hasMoreTokens()) {
 	    token = st.nextToken();
 	    if(token.equals("network")) {

@@ -66,6 +66,8 @@ public class Network implements Serializable {
 	Network n = (Network) o;
 	if(n.gateway!=null && gateway!=null)
 	    return gateway.equals(n.gateway);
+	if(n.gateway!=null && gateway==null) return false;
+	if(n.gateway==null && gateway!=null) return false;
 	else if(n.networkname != null && n.networkname.equals(networkname)) return true;
 	else return false;
     }
@@ -134,7 +136,7 @@ public class Network implements Serializable {
 	}
 
 	public String networkMode() {
-		return managed == false ? "ad-hoc" : "Managed";
+		return managed == false ? "ad-hoc" : "managed";
 	}
     
     public String writeOut() {
@@ -145,10 +147,9 @@ public class Network implements Serializable {
 	sb.append("\" gw=\""+gateway.toString());
 	sb.append("\" answersdhcp=\""+answersdhcp);
 	sb.append("\">");
-	
-	sb.append("</network>");
 	return new String(sb);
     }
+    
     
     static public Network readIn(String netdesc) {
 	NetworkParser np = new NetworkParser(netdesc);
@@ -156,7 +157,9 @@ public class Network implements Serializable {
     }
     
     public void setAttr(String attr, String value) {
-	value = value.substring(1,value.length()-1);
+	int vallen = value.length();
+	if(vallen >= 2)
+	    value = value.substring(1,vallen-1);
 	if(attr.equals("name")) networkname=value;
 	
 	if(attr.equals("channel")) channel=Integer.parseInt(value.trim());
@@ -167,17 +170,26 @@ public class Network implements Serializable {
 	
 	if(attr.equals("gw")) 
 	    try {
-		System.err.println("Setting gw to " + value);
+		value = value.substring(1,value.length());
 		gateway=InetAddress.getByName(value);
-		System.err.println(gateway);
 	    } catch (UnknownHostException uhe) {uhe.printStackTrace();}
 
 	if(attr.equals("managed")) answersdhcp=(value.equals("true") ? true : false);
     }
     
+    public String joinArgs() {
 
+	StringBuffer sb = new StringBuffer();
+	sb.append("essid ");
+	sb.append(networkname);
+	sb.append(" mode managed ");
+	//sb.append(networkMode());
+	//if(managed) return new String(sb);
+	//else sb.append(" channel " + channel);
+	return new String(sb);
+    }
     
-public String toString() {
-    return (new String(networkname + " gw: " + gateway + " channel " + channel + " time " + timeseen ));
+    public String toString() {
+	return (new String(networkname+"/"+channel+"/"+gateway+"/" + timeseen ));
     }	
 }

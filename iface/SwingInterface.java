@@ -70,8 +70,7 @@ public class SwingInterface extends Interface {
 		  synchronized(sphereMgr) {    
 		      if (e.getClickCount() == 2) {
 			  int index = sphereList.locationToIndex(e.getPoint());
-			  PanoplyClient.dc.close();
-			  (new WirelessConfig(PanoplyClient.getProperty("NetworkDevice"))).joinNetwork((Network) sphereMgr.getLocalSpheres().elementAt(index));
+			  PanoplyClient.dc.join((SphereHandle) sphereMgr.getLocalSpheres().elementAt(index));
 		      }
 			  if(e.getButton() == MouseEvent.BUTTON3)
 			  {

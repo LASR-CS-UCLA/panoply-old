@@ -67,7 +67,7 @@ void *pcapStart() {
       state = 0;      
       pthread_join(pcapLoopThread, NULL);
       printf("joined pcapLoopThread\n");
-
+      stopped_pcap = 1;
     }
 
     else if (quit_pcap == 1) { /* messy... will it work? */
@@ -211,7 +211,6 @@ void got_packet(unsigned char *args,
 	    networkdesc = malloc(j-i+3);
 	    strncpy(networkdesc,(packet+i),j-i);
 	    networkdesc[j-i+1] = '\n';
-	    printf("Detected beacon: %s\n",networkdesc);
 	    fflush(stdout);
 	    bytes = j-i+3;
 	    //send the data, if there's an error, reset the outbound socket

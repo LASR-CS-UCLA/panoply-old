@@ -23,7 +23,6 @@ public class NetworkInputStream extends PushbackInputStream {
 	    if(b[i]=='<' && innetwork == true){i--; innetwork=false;break;}
 	    if(b[i]=='<' && innetwork == false) {innetwork = true; }
 	    if(b[i]=='>') {
-		System.out.println("Found a network boundary.");
 		innetwork = false;
 		break;
 	    }

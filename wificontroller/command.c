@@ -20,12 +20,14 @@ char localhost[] = "127.0.0.1";
 /* for pcap control */
 int start_pcap = 0; 
 int stop_pcap = 0;
+int stopped_pcap = 0;
 int quit_pcap = 0;
 pthread_mutex_t cmd_pcap_mutex = PTHREAD_MUTEX_INITIALIZER;
 pthread_cond_t  cmd_pcap_cond  = PTHREAD_COND_INITIALIZER;
 
 /* for hopper control */
 int stop_hop = 0;
+int stopped_hop = 0;
 pthread_mutex_t stop_hop_mutex = PTHREAD_MUTEX_INITIALIZER;
 pthread_cond_t stop_hop_cond = PTHREAD_COND_INITIALIZER;
 
@@ -58,9 +60,11 @@ void *commandStart() {
 
 void commandLoop(int sockfd) { 
 
-  int n;
+  int n,i;
 
   char ipaddr[15];
+  char cmd[1024];
+  char args[1024];
   char *command;
   struct sockaddr panoplyClient;
 
@@ -84,8 +88,8 @@ void commandLoop(int sockfd) {
   if(newsockfd == -1) printf("Error accepting incoming connection.\n");
   else printf("Got incoming connection.\n");
   for ( ; ; ) {
-
     
+    memset(command,0,1024);
     /* get the command */
     n = read(newsockfd, command, 1024);
     printf("-- Got command %s --\n", command);
@@ -110,8 +114,14 @@ void commandLoop(int sockfd) {
       /* interpret the command */
       switch(command[0]) {
       case 's':
-      printf("Got start command\n");
 
+      memset(cmd,0,1024);
+      sprintf(cmd,"/usr/bin/killall dhclient"); 
+      system(cmd);
+
+      printf("Got start command\n");
+      stopped_hop = stopped_pcap = 0;
+      
       if (pthread_create(&hopperThread, NULL, hop, NULL) != 0) {
         printf("Error creating hopper thread\n");
       }
@@ -163,36 +173,66 @@ void commandLoop(int sockfd) {
       //pthread_join(pcapThread, NULL);
 
       break;
-
-      case 'j':
+      
+      case 'j'://join a network
 	//lock the stop mutex
-	if (pthread_mutex_lock(&stop_hop_mutex) != 0) {
-	  printf("Error locking on stophop\n");
-	  exit(1);
-	}
-	stop_hop = 1;
-	//signal a stop
-	pthread_cond_signal(&stop_hop_cond);
-	if (pthread_mutex_unlock(&stop_hop_mutex) != 0) {
-	  printf("Error unlocking on stophop\n");
-	  exit(1);
-	}   
 
-	if (pthread_mutex_lock(&cmd_pcap_mutex) != 0) {
-	  printf("Error locking command pcap mutext\n");
-	  exit(1);
+	if(!stopped_hop) {
+	  if (pthread_mutex_lock(&stop_hop_mutex) != 0) {
+	    printf("Error locking on stophop\n");
+	    exit(1);
+	  }
+	  stop_hop = 1;
+	  //stop hopping
+	  pthread_cond_signal(&stop_hop_cond);
+	  if (pthread_mutex_unlock(&stop_hop_mutex) != 0) {
+	    printf("Error unlocking on stophop\n");
+	    exit(1);
+	  }   
 	}
-      stop_pcap = 1;
-      if (pthread_cond_signal(&cmd_pcap_cond) != 0) {
-        printf("Error signaling command cond\n");
-        exit(1);
-      }
-      if (pthread_mutex_unlock(&cmd_pcap_mutex) != 0) {
-        printf("Error unlocking command pcap mutext\n");
-        exit(1);
-      } 
-      break;
 	
+	if(!stopped_pcap) {
+	  if (pthread_mutex_lock(&cmd_pcap_mutex) != 0) {
+	    printf("Error locking command pcap mutext\n");
+	    exit(1);
+	  }
+	  stop_pcap = 1;
+	  //stop packet 
+	  if (pthread_cond_signal(&cmd_pcap_cond) != 0) {
+	    printf("Error signaling command cond\n");
+	    exit(1);
+	  }
+	  if (pthread_mutex_unlock(&cmd_pcap_mutex) != 0) {
+	    printf("Error unlocking command pcap mutext\n");
+	    exit(1);
+	  }
+	  
+	}
+      for(i=1;i<1024;i++) {
+	if(command[i] == '|') break;
+      }
+      
+      if(i==1024) break;
+      
+
+      while(!stopped_hop && !stopped_pcap) pthread_yield();
+      sleep(2);
+      
+      memset(args,0,1024);
+
+      memcpy(args,command+1,i-1);
+
+      memset(cmd,0,1024);
+      sprintf(cmd,"/sbin/iwconfig %s %s",dev,args); 
+      
+      system(cmd);
+
+      memset(cmd,0,1024);
+      sprintf(cmd,"/sbin/dhclient %s",dev); 
+      system(cmd);
+      
+      break;
+      
       case 'q':
       printf("Got command q... quiting\n");
 
@@ -226,7 +266,9 @@ void commandLoop(int sockfd) {
         printf("Error unlocking command pcap mutext\n");
         exit(1);
       }
-
+      
+      
+      
       pthread_exit(NULL);     
       break;
     default:

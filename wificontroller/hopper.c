@@ -305,7 +305,8 @@ void *hop() {
   }
   //printf("hopper exiting.\n");
   //  sprintf(cmd,"/sbin/iwpriv %s monitor 0 0",dev);
-  system(cmd);
+  // system(cmd);
+  stopped_hop = 1;
   pthread_exit(NULL);
   
 }

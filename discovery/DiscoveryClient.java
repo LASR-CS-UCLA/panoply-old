@@ -38,7 +38,12 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
     public Thread ct;
     boolean die = false;
     boolean stop = false;
+    boolean started = false;
 
+    //For joining a network
+    boolean join = false;
+    boolean joined = false;
+    Network joinnet = null;
 
 
     public DiscoveryClient(SphereHandle local) {
@@ -64,9 +69,26 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 	stop = true;
     }
 
+    public void join(Network net) {
+	join = true;
+	joined = false;
+	joinnet = net;
+
+    }
+
+    public void join(SphereHandle sh) {
+	join = true;
+	joined = false;
+	joinnet = sh.getNetwork();
+    }
+
+    
     public void go() {
 	stop = false;
+	join = false;
+	joined = false;
     }
+    
     /**
    * Part of the Runnable interface. This will setup and start the
    * Discovery client listening for packets specified by FILTER.
@@ -76,47 +98,70 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 	sn = new SphereNotifier(sphereRenotification);
 	sn.addListener(this);
 	byte cbuf[] = new byte[1500];
-
+	String wlconfigstr;
 	(new Thread(sn)).start();
 	try {
 	    Socket sock = new Socket(InetAddress.getLocalHost(),10011);
 	    //	    BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(sock.getOutputStream()));
 	    sock.getOutputStream().write("s".getBytes());
 	    sock.getOutputStream().flush();
+	    started = true;
 	    System.out.println("Waiting for connection from wificontroller.");
 	    NetworkInputStream nis = new NetworkInputStream(sock.getInputStream());
 	    Network innet;
 	    int nislen = 0;
 	    while(!die) {
-		while(!stop && !die) {
-		    while(nis.available()>2) {
+		while(started && !stop && !die && !join && !joined) {
+		    while(started && nis.available()>2 && !stop && !die && !join && !joined) {
+			//System.out.println("Reading in network desc.");
 			nislen = nis.read(cbuf,0,1500);
+			//System.out.println("Parsing network desc.");
 			innet = Network.readIn(new String(cbuf,0,nislen));
-			System.out.println("Got network : " + innet.toString());
 			if(innet != null) { 
 			    innet.touch(); 
+			    //System.out.println("Handling network.");
 			    heardPhysicalSphere(new SphereHandle(innet));
+
+
 			}
 			Thread.yield();
 		    }
-		    Thread.sleep(1000);
-		} 
-
+		    if(!stop && !join && !die && nis.available()<2) Thread.sleep(1000);
+		}
+		
+		//System.out.println("Checking for stop.");
 		if(stop) {
-		    System.out.println("Writing stop to the wificontroller.");
+		    //System.out.println("Writing stop to the wificontroller.");
 		    sock.getOutputStream().write("x".getBytes());
 		    sock.getOutputStream().flush();
+		    started = false;
 		}
-		while(stop && !die) {
+		//System.out.println("Checking for join.");
+		if(join) {
+
+		    wlconfigstr = new String("j"+joinnet.joinArgs()+"|");
+		    System.out.println("Joining network " + wlconfigstr);
+		    sock.getOutputStream().write(wlconfigstr.getBytes());
+		    sock.getOutputStream().flush();
+		    join = false;
+		    joined = true;
+		}
+
+
+		while((stop || joined) && !die && !join) {
 		    Thread.sleep(1000);
 		}
-		if(!die) {
-		System.out.println("Writing start to the wificontroller.");
-		sock.getOutputStream().write("s".getBytes());
-		sock.getOutputStream().flush();
+		
+		//System.out.println("Checking for network join.");
+		if(!die && !stop && !joined && !join) {
+		    //System.out.println("Writing start to the wificontroller.");
+		    sock.getOutputStream().write("s".getBytes());
+		    sock.getOutputStream().flush();
+		    started = true;
 		}
+		
 	    }
-	    System.out.println("Writing quit to the wificontroller.");
+	    //System.out.println("Writing quit to the wificontroller.");
 	    sock.getOutputStream().write("q".getBytes());
 	    sock.getOutputStream().flush();
 	}catch(Exception e) {e.printStackTrace();}
@@ -150,7 +195,7 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 	    for (Enumeration e = sphereMgr.getLocalSpheres().elements(); e.hasMoreElements();) {
 		tmp = ((SphereHandle)e.nextElement());
 		if ((t - tmp.getNetwork().getTime()) > sphereTimeout) {
-		    System.out.println("Deleting old sphere.");
+		    //System.out.println("Deleting old sphere.");
 		    sphereMgr.delLocalSphere(tmp);
 
 		}
