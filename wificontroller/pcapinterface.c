@@ -215,7 +215,7 @@ void got_packet(unsigned char *args,
   frameMainType = (packet[0] & 0x0c) >> 2;
   frameSubType = (packet[0] & 0xf0) >> 4;
   frameType = (frameMainType << 4) | frameSubType;
-  if(frameType == 0x08) { //802.11 Managemnt Beacon
+  if(frameType == 0x08) { //802.11 Management Beacon
     bcopy(packet+4,src,6);
     bcopy(packet+10,dest,6);
     
@@ -236,8 +236,8 @@ void got_packet(unsigned char *args,
 
     bcopy(packet+38,essid,length);
     essid[length]='\0';
-    networkdesc = malloc(64);
-    bytes = sprintf(networkdesc,"<network name=\"%s\" channel=\"%d\" managed=\"false\">",essid,id);
+    networkdesc = malloc(200);
+    bytes = sprintf(networkdesc,"<network mac=\"%s\" name=\"%s\" channel=\"%d\" managed=\"false\">",ether_ntoa(dest),essid,id);
     if(newsockfd !=0 && clear_to_send == 1) write(newsockfd,networkdesc,bytes);
     free(networkdesc);
     free(essid);

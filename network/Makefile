@@ -9,6 +9,7 @@ TARGETS = Network.class \
 	  NetworkParser.class \
 	  NetworkInputStream.class \
 	  NetworkConfig.class \
+	  NetworkUtils.class \
 
 PROJECT_DIR = ../
 

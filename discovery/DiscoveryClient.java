@@ -25,9 +25,9 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
     private Vector connectedNetworks;
     private Hashtable spheres;
 
-    private SphereManager sphereMgr;
-    private SphereHandle localSphere;
-    
+    private SphereManager sphereMgr; //manages the collection of spheres
+    private SphereHandle localSphere; //the local sphere
+
     private long sphereTimeout = 15000; //timeout networks in 15 secs
     private long sphereRenotification = 10000; // 10 seconds
     
@@ -80,6 +80,7 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 	join = true;
 	joined = false;
 	joinnet = sh.getNetwork();
+	sphereMgr.setPhysicalSphere(sh);
     }
 
     
@@ -150,6 +151,9 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 
 		while((stop || joined) && !die && !join) {
 		    Thread.sleep(1000);
+		    if(sphereMgr.isConnected()) {
+			
+		    }
 		}
 		
 		//System.out.println("Checking for network join.");
@@ -177,15 +181,9 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 	long t = (new Date()).getTime();
 	SphereHandle tmp;
 	
-	//Network sphere = processPacket(packet);
-
 	if(sphere!=null) {
-	   //System.out.println("Got network info" + sphere);
-	    
 	    if (!sphereMgr.containsLocalSphere(sphere)) {
-		//System.out.println("Adding sphere to vector");
 		sphereMgr.addLocalSphere(sphere);
-		//connectedNetworks = disMsg.get();
 	    }
 	    else sphereMgr.touchLocalSphere(sphere);
 	}

@@ -1,6 +1,8 @@
 package panoply.network;
 
 import java.util.*;
+import java.net.*;
+
 import panoply.client.*;
 
 public class NetworkConfig extends HashMap {
@@ -60,7 +62,7 @@ public class NetworkConfig extends HashMap {
 	StringBuffer args = new StringBuffer();
 	Vector attribv = (Vector) get(netkey);
 	Enumeration attribs = attribv.elements();
-
+	
 	while(attribs.hasMoreElements()) {
 	    attr = (String) attribs.nextElement();
 	    if(!attribs.hasMoreElements()) {System.err.println("Error in properties file: NetworkConfig entry has illegal syntax."); break; }
@@ -68,7 +70,13 @@ public class NetworkConfig extends HashMap {
 	    
 	    if(attr.equals("wep")) { args.append(",w,"); args.append(val); }
 	    else if(attr.equals("ip")) { args.append(",i,"); args.append(val); }
-	    else if(attr.equals("gw")) { args.append(",g,"); args.append(val); }
+	    else if(attr.equals("gw")) { 
+		args.append(",g,"); 
+		args.append(val);
+		try {
+		    net.setGateway(InetAddress.getByName(val)); 
+		} catch (UnknownHostException uhe){};
+		}
 	    else if(attr.equals("bc")) { args.append(",b,"); args.append(val); }
 	    else if(attr.equals("nm")) { args.append(",n,"); args.append(val); }
 	    

@@ -31,7 +31,6 @@ public class NetworkParser
   public NetworkParser(String input)
   {
       this.input = input;                                   // remember input
-
   }
 
     /*

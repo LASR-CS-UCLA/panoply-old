@@ -23,7 +23,8 @@ public class Network implements Serializable {
     boolean answersdhcp = false;
     long timeseen = 0;
     InetAddress gateway = null;
-    byte []macaddr = new byte[] {0,0,0,0,0,0};
+    //byte []macaddr = new byte[] {0,0,0,0,0,0};
+    String macaddr = null;
     Vector members = new Vector();
     
     public Network() {
@@ -43,7 +44,7 @@ public class Network implements Serializable {
 	touch();
     }
 
-    public Network(int type, String name, int chan, byte []addr) {
+    public Network(int type, String name, int chan, String addr) {
 	networktype=type;
 	networkname=name;
 	channel=chan;
@@ -81,12 +82,7 @@ public class Network implements Serializable {
 	   n.networkname.equals(networkname) &&
 	   n.managed == managed &&
 	   //	   n.answersdhcp == answersdhcp &&
-	   n.macaddr[0] == macaddr[0] && 
-	   n.macaddr[1] == macaddr[1] && 
-	   n.macaddr[2] == macaddr[2] && 
-	   n.macaddr[3] == macaddr[3] && 
-	   n.macaddr[4] == macaddr[4] && 
-	   n.macaddr[5] == macaddr[5] && 
+	   n.macaddr.equals(macaddr) &&
 	   n.wep == wep) return true;
 	
 	return false;
@@ -113,15 +109,9 @@ public class Network implements Serializable {
 	return answersdhcp;
     }
 
-    public boolean hasMac(byte nmacaddr[]) {
-	   if(nmacaddr[0] == macaddr[0] && 
-	      nmacaddr[1] == macaddr[1] && 
-	      nmacaddr[2] == macaddr[2] && 
-	      nmacaddr[3] == macaddr[3] && 
-	      nmacaddr[4] == macaddr[4] && 
-	      nmacaddr[5] == macaddr[5]) 
-	       return true;
-	   else return false;
+    public boolean hasMac(String nmacaddr) {
+	if(nmacaddr.equals(macaddr)) return true;
+	else return false;
     }
     
 
@@ -170,7 +160,8 @@ public class Network implements Serializable {
 	if(attr.equals("port")) port=Integer.parseInt(value.trim());
 	
 	if(attr.equals("managed")) managed=(value.equals("true") ? true : false);
-	
+	if(attr.equals("mac")) macaddr=value;
+    
 	if(attr.equals("gw")) 
 	    try {
 		value = value.substring(1,value.length());
@@ -196,6 +187,6 @@ public class Network implements Serializable {
     }
     
     public String toString() {
-	return (new String(networkname+"/"+channel+"/"+gateway+"/" + timeseen ));
+	return (new String(networkname+"/"+channel+"/"+macaddr+"/"+gateway));
     }	
 }
