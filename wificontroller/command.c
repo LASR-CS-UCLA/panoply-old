@@ -173,8 +173,10 @@ void commandLoop(int sockfd) {
 
 
       sleep(2);
+      
       //start again
-       stopped_hop = stopped_pcap = 0;
+      
+      stopped_hop = stopped_pcap = 0;
       
       if (pthread_create(&hopperThread, NULL, hop, NULL) != 0) {
         printf("Error creating hopper thread\n");
@@ -193,7 +195,6 @@ void commandLoop(int sockfd) {
         printf("Error unlocking start command mutext\n");
         exit(1);
       }   
-
 
      
 
@@ -384,6 +385,9 @@ void configureCard(char *device, char *args) {
       return;
   }
   
+  strcpy(ireq.ifr_ifrn.ifrn_name, device);
+  ioctl (fd,SIOCIWFIRSTPRIV +0x1, &ireq);
+
   //Parse essid
   if(args[1] != 'e') {printf("No essid %c.\n",args[1]); return;}
   for(i=3;i<1024;i++) {
@@ -410,18 +414,18 @@ void configureCard(char *device, char *args) {
     printf("channel: %d\n",channel);
   }
   
-  strcpy(ireq.ifr_ifrn.ifrn_name, device);
+
   ireq.u.essid.pointer = (caddr_t) essid;
-  
   ireq.u.essid.length = strlen(essid);
+  
   if(ireq.u.essid.length>IW_ESSID_MAX_SIZE) {printf("ESSID too long!\n"); return;}
 
   ireq.u.essid.flags = 1;
-
+  
   for(j = 0;j<10000;j++) { //don't loop forever
     result = ioctl(fd, SIOCSIWESSID, &ireq);
     if(result!=-1) break;
-    usleep(1000);
+    usleep(2000);
   }
   printf("essid result: %d %d\n",result,j);
 

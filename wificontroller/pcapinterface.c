@@ -99,8 +99,17 @@ void * pcapDoLoop() {
   
   printf("pcap do loop beginning\n");
   
+
+
+  sprintf(cmd,"/sbin/ifconfig %s 0.0.0.0 up",dev);
+  system(cmd);
+  usleep(1000);
+
+
   sprintf(cmd,"/sbin/ifconfig %s 192.168.150.150 up",dev);
   system(cmd);
+  usleep(1000);
+
   /* get the netmask */
   if (pcap_lookupnet(dev, &net, &mask, pcap_errbuf) == -1) {
     printf("pcap error lookingup netmask:\n %s\n", pcap_errbuf);
