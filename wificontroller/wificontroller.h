@@ -1,4 +1,3 @@
-
 #ifndef __WIFI_CONTROLLER_H__
 #define __WIFI_CONTROLLER_H__
 
@@ -30,18 +29,15 @@ pthread_t hopperThread;
 void *commandStart();
 void commandLoop(int sockfd); 
 
+
 extern char* dev;
 
 extern int start_pcap; 
-extern pthread_mutex_t start_pcap_mutex;
-extern pthread_cond_t start_pcap_cond;
-
 extern int stop_pcap;
-extern pthread_mutex_t stop_pcap_mutex;
-extern pthread_cond_t stop_pcap_cond;
-
 extern int quit_pcap;
-extern pthread_mutex_t quit_pcap_mutex;
+
+extern pthread_mutex_t cmd_pcap_mutex;
+extern pthread_cond_t  cmd_pcap_cond;
 
 
 /* pcap stuff */

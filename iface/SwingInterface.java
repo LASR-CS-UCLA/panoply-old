@@ -162,14 +162,21 @@ public class SwingInterface extends Interface {
 		      out.println(">>>>> " + tarray[i].toString());
 		  }
 	      }
+
 	      else if (s.equals("kill discovery")) {
 		  PanoplyClient.dc.close();
 	      }
 
+	      else if (s.equals("stop discovery")) {
+		  PanoplyClient.dc.stop();
+	      }
+
+
 	      else if (s.equals("start discovery")) {
 		
-		  discoveryThread = new Thread(PanoplyClient.dc);
-		  discoveryThread.start();
+		  //discoveryThread = new Thread(PanoplyClient.dc);
+		  //discoveryThread.start();
+		  PanoplyClient.dc.go();
 	      }
 	      
 	      else if (s.equals("clear")) {

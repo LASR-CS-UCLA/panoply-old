@@ -16,6 +16,7 @@ public class SphereHandle implements Serializable{
     
     public SphereHandle(Sphere caller) {
 	net = caller.getNetwork();
+	
     }
     public SphereHandle(Network netdesc) {
 	net = netdesc;

@@ -8,6 +8,10 @@ sleep 1
 /sbin/ifconfig $IFACE 192.168.1.150 up 
 case "$HWADDR" in
 
+00:02:*)
+$PANOPLY_HOME/wificontroller/wificontroller $IFACE 1
+;;
+
 00:60:1D:*)
 $PANOPLY_HOME/wificontroller/wificontroller $IFACE 1
 ;;

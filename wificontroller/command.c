@@ -14,20 +14,15 @@
 
 
 int commandPort = 10011;
+int newsockfd = 0;
 char localhost[] = "127.0.0.1";
 
 /* for pcap control */
 int start_pcap = 0; 
-pthread_mutex_t start_pcap_mutex = PTHREAD_MUTEX_INITIALIZER;
-pthread_cond_t start_pcap_cond = PTHREAD_COND_INITIALIZER;
-
 int stop_pcap = 0;
-pthread_mutex_t stop_pcap_mutex = PTHREAD_MUTEX_INITIALIZER;
-pthread_cond_t stop_pcap_cond = PTHREAD_COND_INITIALIZER;
-
 int quit_pcap = 0;
-pthread_mutex_t quit_pcap_mutex = PTHREAD_MUTEX_INITIALIZER;
-
+pthread_mutex_t cmd_pcap_mutex = PTHREAD_MUTEX_INITIALIZER;
+pthread_cond_t  cmd_pcap_cond  = PTHREAD_COND_INITIALIZER;
 
 /* for hopper control */
 int stop_hop = 0;
@@ -42,30 +37,17 @@ void *commandStart() {
   
   int sockfd;
   struct sockaddr_in commandServer;
-  
+
   /* open the socket */
-  sockfd = socket(AF_INET, SOCK_DGRAM, 0);
+  sockfd = socket_declare(commandPort,SOCK_STREAM);
   if (sockfd == -1) {
-    printf("Error openning command listen socket\n");
+    printf("Error opening command listen socket\n");
     pthread_exit(NULL);
   }
   
-  /* setup the data */
-  memset(&commandServer, sizeof(commandServer),0);
-  commandServer.sin_family = AF_INET;
-  commandServer.sin_port = htons(commandPort);
-  inet_aton(localhost, &commandServer.sin_addr);
 
-  /* bind to the port */
-  if (bind(sockfd, (struct sockaddr *) &commandServer, sizeof(commandServer)) != 0) {
-    printf("Error binding to socket!\n");
-    pthread_exit(NULL);
-  }
-  
-  /* start the loop! */
   commandLoop(sockfd);
-
-	return NULL;
+  return NULL;
 
 }
 
@@ -73,13 +55,23 @@ void *commandStart() {
 /**
  * The loop where the commands are interpreted and run
  */
+
 void commandLoop(int sockfd) { 
 
   int n;
-  char command[1];
+
+  char ipaddr[15];
+  char *command;
   struct sockaddr panoplyClient;
+
+  struct sockaddr_in cliadr;
+  int clilen = sizeof(cliadr);
+
   socklen_t pcSize;
+
   struct in_addr localH;
+
+  command = calloc(sizeof(char),1024);
   inet_aton(localhost, &localH);
 
 
@@ -87,49 +79,54 @@ void commandLoop(int sockfd) {
 
   printf("-- Command listener started and listening!\n");
   
+  newsockfd = accept(sockfd, (struct sockaddr *) &cliadr, &clilen);
+
+  if(newsockfd == -1) printf("Error accepting incoming connection.\n");
+  else printf("Got incoming connection.\n");
   for ( ; ; ) {
+
     
     /* get the command */
-    n = recvfrom(sockfd, command, 1, 0, &panoplyClient, &pcSize);
-	
-    
-    printf("-- Got command %c --\n", command[0]);
+    n = read(newsockfd, command, 1024);
+    printf("-- Got command %s --\n", command);
     
     /* do some error checking */
-    if (((struct sockaddr_in *) &panoplyClient)->sin_addr.s_addr != localH.s_addr) {
-      printf("Command not from localhost... ignoring!\n");
-      continue;
+    if (((struct sockaddr_in *) &cliadr)->sin_addr.s_addr != localH.s_addr) {
+	printf("Command not from localhost... ignoring!\n");
+	
+	printf("Command from %s\n",inet_ntoa(cliadr.sin_addr));
+	continue;
     }
     
     if (n == -1) {
-      printf("Error reciving from socket!\n");
+      //printf("Error receiving from socket!\n");
       continue;
     }
     
     if (n == 0) {
-      printf("No data recieved from socket!\n");
+      //  printf("No data received from socket!\n");
       continue;
     }
-    /* interpret the command */
-    switch(command[0]) {
-    case 's':
+      /* interpret the command */
+      switch(command[0]) {
+      case 's':
       printf("Got start command\n");
 
       if (pthread_create(&hopperThread, NULL, hop, NULL) != 0) {
         printf("Error creating hopper thread\n");
       }
 
-      if (pthread_mutex_lock(&start_pcap_mutex) != 0) {
-        printf("Error locking start pcap mutext\n");
+      if (pthread_mutex_lock(&cmd_pcap_mutex) != 0) {
+        printf("Error locking command pcap mutext\n");
         exit(1);
       }   
       start_pcap = 1;
-      if (pthread_cond_signal(&start_pcap_cond) != 0) {
-        printf("Error signaling start cond\n");
+      if (pthread_cond_signal(&cmd_pcap_cond) != 0) {
+        printf("Error signaling command cond\n");
         exit(1);
       }
-      if (pthread_mutex_unlock(&start_pcap_mutex) != 0) {
-        printf("Error unlocking start pcap mutext\n");
+      if (pthread_mutex_unlock(&cmd_pcap_mutex) != 0) {
+        printf("Error unlocking start command mutext\n");
         exit(1);
       }   
 
@@ -149,22 +146,54 @@ void commandLoop(int sockfd) {
         exit(1);
       }   
 
-      if (pthread_mutex_lock(&stop_pcap_mutex) != 0) {
-        printf("Error locking stop pcap mutext\n");
+      if (pthread_mutex_lock(&cmd_pcap_mutex) != 0) {
+        printf("Error locking command pcap mutext\n");
         exit(1);
       }
       stop_pcap = 1;
-      if (pthread_cond_signal(&stop_pcap_cond) != 0) {
-        printf("Error signaling stop cond\n");
+      if (pthread_cond_signal(&cmd_pcap_cond) != 0) {
+        printf("Error signaling command cond\n");
         exit(1);
       }
-      if (pthread_mutex_unlock(&stop_pcap_mutex) != 0) {
-        printf("Error unlocking stop pcap mutext\n");
+      if (pthread_mutex_unlock(&cmd_pcap_mutex) != 0) {
+        printf("Error unlocking command pcap mutext\n");
         exit(1);
       } 
+      
+      //pthread_join(pcapThread, NULL);
 
       break;
-    case 'q':
+
+      case 'j':
+	//lock the stop mutex
+	if (pthread_mutex_lock(&stop_hop_mutex) != 0) {
+	  printf("Error locking on stophop\n");
+	  exit(1);
+	}
+	stop_hop = 1;
+	//signal a stop
+	pthread_cond_signal(&stop_hop_cond);
+	if (pthread_mutex_unlock(&stop_hop_mutex) != 0) {
+	  printf("Error unlocking on stophop\n");
+	  exit(1);
+	}   
+
+	if (pthread_mutex_lock(&cmd_pcap_mutex) != 0) {
+	  printf("Error locking command pcap mutext\n");
+	  exit(1);
+	}
+      stop_pcap = 1;
+      if (pthread_cond_signal(&cmd_pcap_cond) != 0) {
+        printf("Error signaling command cond\n");
+        exit(1);
+      }
+      if (pthread_mutex_unlock(&cmd_pcap_mutex) != 0) {
+        printf("Error unlocking command pcap mutext\n");
+        exit(1);
+      } 
+      break;
+	
+      case 'q':
       printf("Got command q... quiting\n");
 
       if (pthread_mutex_lock(&stop_hop_mutex) != 0) {
@@ -178,37 +207,30 @@ void commandLoop(int sockfd) {
         exit(1);
       }   
 
-      printf("Setting stop first\n");
-      if (pthread_mutex_lock(&stop_pcap_mutex) != 0) {
-        printf("Error locking stop pcap mutext\n");
-        exit(1);
-      }
-      stop_pcap = 1;
-
-      printf("Now quiting\n");
-      if (pthread_mutex_lock(&quit_pcap_mutex) != 0) {
-        printf("Error locking quit pcap mutext\n");
+      printf("Now quitting\n");
+      if (pthread_mutex_lock(&cmd_pcap_mutex) != 0) {
+        printf("Error locking command pcap mutext\n");
         exit(1);
       }
       quit_pcap = 1;
 
-      if (pthread_cond_signal(&stop_pcap_cond) != 0) {
-        printf("Error signaling stop cond\n");
+      if (pthread_cond_signal(&cmd_pcap_cond) != 0) {
+        printf("Error signaling cmd cond\n");
         exit(1);
       }
-      if (pthread_mutex_unlock(&stop_pcap_mutex) != 0) {
-        printf("Error unlocking stop pcap mutext\n");
+      if (pthread_mutex_unlock(&cmd_pcap_mutex) != 0) {
+        printf("Error unlocking command pcap mutext\n");
         exit(1);
       } 
-      if (pthread_mutex_unlock(&quit_pcap_mutex) != 0) {
-        printf("Error unlocking quit pcap mutext\n");
+      if (pthread_mutex_unlock(&cmd_pcap_mutex) != 0) {
+        printf("Error unlocking command pcap mutext\n");
         exit(1);
       }
 
       pthread_exit(NULL);     
       break;
     default:
-      printf("Error... invalud command specified\n");
+      printf("Error... invalid command specified\n");
     }
 
   }

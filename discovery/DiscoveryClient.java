@@ -37,6 +37,7 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
     private WirelessConfig wl;
     public Thread ct;
     boolean die = false;
+    boolean stop = false;
 
     public DiscoveryClient(SphereHandle local) {
 	super(new Object());
@@ -57,7 +58,13 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 	}
     }
     
-    
+    public void stop() {
+	stop = true;
+    }
+
+    public void go() {
+	stop = false;
+    }
     /**
    * Part of the Runnable interface. This will setup and start the
    * Discovery client listening for packets specified by FILTER.
@@ -66,32 +73,47 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 	die = false;
 	sn = new SphereNotifier(sphereRenotification);
 	sn.addListener(this);
+	char cbuf[] = new char[1500];
 	(new Thread(sn)).start();
 	try {
-	    ServerSocket srvsock = new ServerSocket(2011);
-	    DatagramSocket ds = new DatagramSocket();
-	    DatagramPacket dp =
-		new DatagramPacket("s".getBytes(), 1, 
-				   InetAddress.getByName("127.0.0.1"), 10011);
-	    ds.send(dp);
-	    ds.close();
+	    Socket sock = new Socket(InetAddress.getLocalHost(),10011);
+	    //	    BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(sock.getOutputStream()));
+	    sock.getOutputStream().write("s".getBytes());
+	    sock.getOutputStream().flush();
 	    System.out.println("Waiting for connection from wificontroller.");
-	    Socket connection = srvsock.accept();
-	    BufferedReader br = new BufferedReader(new InputStreamReader(connection.getInputStream()));
+	    BufferedReader br = new BufferedReader(new InputStreamReader(sock.getInputStream()));
 	    Network innet;
 	    while(!die) {
-	       
-		while(br.ready()) {
-		    innet = Network.readIn(br.readLine());
-		    if(innet != null) { 
-			innet.touch(); 
-			heardPhysicalSphere(new SphereHandle(innet));
+		while(!stop && !die) {
+		    while(br.ready()) {
+			br.read(cbuf,0,1500);
+			innet = Network.readIn(new String(cbuf));
+			if(innet != null) { 
+			    innet.touch(); 
+			    heardPhysicalSphere(new SphereHandle(innet));
+			}
+			Thread.yield();
 		    }
-		    Thread.yield();
-		}
-		Thread.sleep(1000);
-	    }
+		    Thread.sleep(1000);
+		} 
 
+		if(stop) {
+		    System.out.println("Writing stop to the wificontroller.");
+		    sock.getOutputStream().write("x".getBytes());
+		    sock.getOutputStream().flush();
+		}
+		while(stop && !die) {
+		    Thread.sleep(1000);
+		}
+		if(!die) {
+		System.out.println("Writing start to the wificontroller.");
+		sock.getOutputStream().write("s".getBytes());
+		sock.getOutputStream().flush();
+		}
+	    }
+	    System.out.println("Writing quit to the wificontroller.");
+	    sock.getOutputStream().write("q".getBytes());
+	    sock.getOutputStream().flush();
 	}catch(Exception e) {e.printStackTrace();}
     }
 

@@ -1,5 +1,4 @@
 
-
 /******************************************************
  * the pcap fluff
  ******************************************************/
@@ -18,8 +17,10 @@
 /* pcap vars */
 pcap_t *pcap_handle = NULL;
 char pcap_filter_s[] = "";
-int sockfd = 0;
 
+extern int newsockfd;
+
+int state = 0; // 0 = not running, 1 = running
 static char localhost[] = "127.0.0.1";
 struct sockaddr_in localaddr;
 
@@ -32,10 +33,6 @@ void printMac(unsigned char *, char *);
 
 void *pcapStart() {
   pthread_t pcapLoopThread;
-  if(sockfd == 0) {
-    sockfd = socket_connect(localhost, LISTENERPORT, SOCK_STREAM);
-  }
-  
   
 
 
@@ -44,83 +41,48 @@ void *pcapStart() {
     //    printf("Waiting to start pcap\n");
  
     /* START */
-    if (pthread_mutex_lock(&start_pcap_mutex) != 0) {
+    if (pthread_mutex_lock(&cmd_pcap_mutex) != 0) {
       printf("Error locking start pcap mutext\n");
       exit(1);
     }
     //    printf("now waiting for start\n");
-    while (start_pcap == 0)
-      pthread_cond_wait(&start_pcap_cond, &start_pcap_mutex);
-    //    printf("Got pcap start... initializing pcaploop()\n");
-    /* start the thread that does the pcap loop call */
-    if (pthread_create(&pcapLoopThread, NULL, pcapDoLoop, NULL) != 0) {
-      printf("error creating pcap thread \n");
-    }
-    start_pcap = 0;
-    if (pthread_mutex_unlock(&start_pcap_mutex) != 0) {
-      printf("Error unlocking start pcap mutext\n");
-      exit(1);
-    }
-
-    /*    printf("Checking for pcap quit\n"); */
-
-    /* QUIT TEST */
-    /*
-			if (pthread_mutex_lock(&quit_pcap_mutex) != 0) {
-      printf("Error locking quit pcap mutext\n");
-      exit(1);
-			}
-			if (quit_pcapture == 1) { 
-      pthread_mutex_unlock(quit_pcap_mutex);
-      pcap_close(pcap_handle);
-      sleep(1);
-      pthread_exit(NULL);
-			}
-			if (pthread_mutex_unlock(quit_pcap_mutex) != 0) {
-      printf("Error unlocking quit pcap mutext\n");
-      exit(1);
-			}
-    */
-
-    printf("Waiting for pcap stop\n");
+    while (start_pcap == 0 && stop_pcap ==0 && quit_pcap == 0)
+      pthread_cond_wait(&cmd_pcap_cond, &cmd_pcap_mutex);
     
-    /* STOP */
-    if (pthread_mutex_lock(&stop_pcap_mutex) != 0) {
-      printf("Error locking stop pcap mutext\n");
-      exit(1);
+    printf("Got a command: %d %d\n",start_pcap, state);
+    
+    if(start_pcap == 1 && state == 0) {
+      printf("Starting pcap loop.\n");
+      if (pthread_create(&pcapLoopThread, NULL, pcapDoLoop, NULL) != 0) {
+	printf("error creating pcap thread \n");
+      }
+      start_pcap = 0;
+      state = 1;
     }
-    while (stop_pcap == 0)
-      pthread_cond_wait(&stop_pcap_cond, &stop_pcap_mutex);
-    /* will this work? */
-    printf("Got pcap stop! Attempting to stop!\n");
-    pcap_close(pcap_handle);
-    stop_pcap = 0;
-    pthread_join(pcapLoopThread, NULL);
-    printf("joined pcapLoopThread\n");
-    if (pthread_mutex_unlock(&stop_pcap_mutex) != 0) {
-      printf("Error unlocking stop pcap mutext\n");
-      exit(1);
+    
+    else if(stop_pcap == 1 && state == 1) {
+      printf("Got pcap stop! Attempting to stop!\n");
+      pcap_close(pcap_handle);
+      stop_pcap = 0;
+      state = 0;      
+      pthread_join(pcapLoopThread, NULL);
+      printf("joined pcapLoopThread\n");
+
     }
 
-
-    printf("Checking for pcap quit\n");
-
-    /* QUIT TEST */
-    if (pthread_mutex_lock(&quit_pcap_mutex) != 0) {
-      printf("Error locking quit pcap mutext\n");
-      exit(1);
-    }
-    if (quit_pcap == 1) { /* messy... will it work? */
+    else if (quit_pcap == 1) { /* messy... will it work? */
       printf("Got pcap quit! Attempting to shutdown\n");
-      pthread_mutex_unlock(&quit_pcap_mutex);
+      pthread_mutex_unlock(&cmd_pcap_mutex);
+      quit_pcap = 0;
       pcap_close(pcap_handle);
       pthread_exit(NULL);
     }
-    if (pthread_mutex_unlock(&quit_pcap_mutex) != 0) {
-      printf("Error unlocking quit pcap mutext\n");
+
+    else printf("start %d stop %d quit %d state %d\n",start_pcap,stop_pcap,quit_pcap,state);
+    if (pthread_mutex_unlock(&cmd_pcap_mutex) != 0) {
+      printf("Error unlocking command pcap mutext\n");
       exit(1);
     }
-
 
   }
 
@@ -250,11 +212,8 @@ void got_packet(unsigned char *args,
 	    printf("Detected beacon: %s\n",networkdesc);
 	    fflush(stdout);
 	    bytes = j-i+3;
-	    if(sockfd==0) {//attempt to reconnect
-	      sockfd = socket_connect(localhost, LISTENERPORT, SOCK_STREAM);
-	    }
 	    //send the data, if there's an error, reset the outbound socket
-	    if(write(sockfd,networkdesc,bytes)<=0) sockfd = 0;
+	    if(newsockfd !=0) write(newsockfd,networkdesc,bytes);
 	    break;
 	    
 	  }

@@ -58,40 +58,9 @@ void changeChannel(int x) {
 		} 
 }
 
-/*
-  int setChannel( unsigned char channel )
-  {
-  int result = 0;
-  int fd;
-  struct iwreq ireq;  
-  int *ptr;
-  
-    fd = socket(AF_INET, SOCK_STREAM, 0);
-  
-  if ( fd == -1 ) {
-    printf("Error opening socket!\n");
-    return -1;
-  }
-  ptr = (int *) ireq.u.name;
-  ptr[0] = mode;
-  ptr[1] = channel;
-  strcpy(ireq.ifr_ifrn.ifrn_name, dev);
-  result = ioctl(fd, SIOCIWFIRSTPRIV + 0x8, &ireq);
-  close(fd);
-   return result;
-}
 
-*/
 
-/*
- * Set the NIC into promiscuous mode on the indicated channel
- * This code was distilled from wlanctl.c which is part of 
- * the linux-wlan-ng package.  This is the only wlanctl functionality
- * needed in airsnort, so I put it here rather than shelling out
- * to invoke wlanctl-ng every time I wanted to change channels. CSE.
- */
-
-//#define MAKE_SYS_CALL
+#define MAKE_SYS_CALL
 /* 
  * as opposed to making ioctl calls directly.  We can make ioctls 
  * directly if we can tie into the linux-wlan-ng header files
@@ -109,30 +78,30 @@ int setChannel( unsigned char channel )
    if (fd == -1) {
       fd = socket(AF_INET, SOCK_STREAM, 0);
    }
-   if (cardType == ORINOCO) {  //assumes patched pcmcia-cs-3.1.31 and using orinoco_cs
+   if (cardType == ORINOCO) {  //patched pcmcia-cs and orinoco_cs
      /* get a socket */
      if ( fd == -1 ) {
        return -1;
       }
       strcpy(ireq.ifr_ifrn.ifrn_name, dev);
-      //first see if latest orinoco drivers are installed
       ireq.u.mode = IW_MODE_MONITOR; 
-      if (!ioctl( fd, SIOCSIWMODE, &ireq)) {
+      if (!ioctl( fd, SIOCSIWMODE, &ireq)) { //latest drivers?
 	
-         ireq.u.freq.e = 0;
-         ireq.u.freq.m = channel;  
-         result = ioctl( fd, SIOCSIWFREQ, &ireq);
+	ireq.u.freq.e = 0;
+	ireq.u.freq.m = channel;  
+	result = ioctl( fd, SIOCSIWFREQ, &ireq);
       }
       else { //fallback to old patched drivers
 	ptr = (int *) ireq.u.name;
-         ptr[0] = mode;
-         ptr[1] = channel;
-         result = ioctl( fd, SIOCIWFIRSTPRIV + 0x8, &ireq);
+	ptr[0] = mode;
+	ptr[1] = channel;
+	result = ioctl( fd, SIOCIWFIRSTPRIV + 0x8, &ireq);
       }
    }
    else if (cardType == PRISM) {
 
-     /*
+#ifndef MAKE_SYS_CALL
+
       p80211msg_lnxreq_wlansniff_t sniff;
       memset(&sniff, 0, sizeof(p80211msg_lnxreq_wlansniff_t));
       sniff.msgcode = DIDmsg_lnxreq_wlansniff;
@@ -164,11 +133,12 @@ int setChannel( unsigned char channel )
       sniff.resultcode.len = 4;
 
       result = do_ioctl((uint8_t*) &sniff);
-     */
+#endif
+#ifdef MAKE_SYS_CALL
      char cmd[80];
      sprintf(cmd, "/sbin/wlanctl-ng %s lnxreq_wlansniff enable=true channel=%d prismheader=false keepwepflags=true > /dev/null", dev,channel);
      result = system(cmd);
-
+#endif
 
  
 } 
@@ -177,6 +147,88 @@ int setChannel( unsigned char channel )
    return result;
 }
 
+
+int resetMAC() {
+
+  
+   int result = 0;
+   int fd;
+   struct iwreq ireq;  //for Orinoco
+   int *ptr;
+   struct itimerval tval;
+
+  struct timeval interval = {0, 20000000};
+
+
+  //this sets up the kchannel scanning stuff
+
+  signal(SIGALRM, changeChannel);
+  tval.it_interval = interval;
+  tval.it_value = interval;
+  setitimer(ITIMER_REAL, &tval, NULL);
+
+   if (cardType == ORINOCO) {  //assumes patched pcmcia-cs-3.1.31 and using orinoco_cs
+
+    /* get a socket */
+
+     /*
+      fd = socket(AF_INET, SOCK_STREAM, 0);
+
+      if ( fd == -1 ) {
+         return -1;
+      }
+      ptr = (int *) ireq.u.name;
+      ptr[0] = 0;
+      ptr[1] = 0;
+      strcpy(ireq.ifr_ifrn.ifrn_name, dev);
+      result = ioctl( fd, SIOCIWFIRSTPRIV + 0x8, &ireq);
+      close(fd);
+     */
+      char cmd[80];
+      /*
+      sprintf(cmd, "/sbin/iwpriv %s monitor 0 0 > /dev/null",dev);
+      result = system(cmd);
+      sprintf(cmd, "/sbin/iwpriv %s card_reset > /dev/null",dev);
+      result = system(cmd);
+      */
+      sprintf(cmd, "/sbin/cardctl eject > /dev/null");
+      result = system(cmd);
+      sprintf(cmd, "/sbin/cardctl insert > /dev/null");
+      result = system(cmd);
+      //      sprintf(cmd, "/sbin/ifconfig %s 192.168.1.1 up > /dev/null",dev);
+      //      result = system(cmd);
+   }
+
+   else if (cardType == PRISM) {
+#ifndef MAKE_SYS_CALL
+      p80211msg_lnxreq_wlansniff_t sniff;
+      memset(&sniff, 0, sizeof(p80211msg_lnxreq_wlansniff_t));
+      sniff.msgcode = DIDmsg_lnxreq_wlansniff;
+      sniff.msglen = sizeof(p80211msg_lnxreq_wlansniff_t);
+      strcpy((char*) sniff.devname, dev);
+
+      sniff.enable.did = DIDmsg_lnxreq_wlansniff_enable;
+      sniff.enable.len = 4;
+      sniff.enable.data = P80211ENUM_truth_false;
+
+      sniff.channel.did = DIDmsg_lnxreq_wlansniff_channel;
+      sniff.channel.status = P80211ENUM_msgitem_status_no_value;
+      sniff.channel.len = 4;
+
+      sniff.resultcode.did = DIDmsg_lnxreq_wlansniff_resultcode;
+      sniff.resultcode.status = P80211ENUM_msgitem_status_no_value;
+      sniff.resultcode.len = 4;
+
+      result = do_ioctl((uint8_t*) &sniff);
+#else
+      char cmd[80];
+      sprintf(cmd, "/sbin/wlanctl-ng %s lnxreq_wlansniff enable=false > /dev/null", dev);
+      result = system(cmd);
+#endif
+   }
+
+   return result;
+}
 
 
 int do_ioctl( unsigned char *userMsg )
@@ -217,13 +269,14 @@ int do_ioctl( unsigned char *userMsg )
 void *hop() {
 
   struct itimerval tval;
-
+  char cmd[80];
   //this will be the channel scanning interval, currently 0.2 sec
   struct timeval interval = {0, 200000};
 
   printf("Starting hopper!\n");
 
   //this sets up the kchannel scanning stuff
+
   signal(SIGALRM, changeChannel);
   tval.it_interval = interval;
   tval.it_value = interval;
@@ -237,16 +290,22 @@ void *hop() {
     }
     while (stop_hop == 0)
       pthread_cond_wait(&stop_hop_cond, &stop_hop_mutex);
+    
     printf("Stopping hopper!\n");
     stop_hop = 0;
+  
     if (pthread_mutex_unlock(&stop_hop_mutex) != 0) {
       printf("Error unlocking on stophop\n");
       exit(1);
-    }
+     }
+  resetMAC();  
+  //    printf("Unlocked stop_hop_mutex.\n");
     break;
-
+    
   }
-
+  //printf("hopper exiting.\n");
+  //  sprintf(cmd,"/sbin/iwpriv %s monitor 0 0",dev);
+  system(cmd);
   pthread_exit(NULL);
-
+  
 }

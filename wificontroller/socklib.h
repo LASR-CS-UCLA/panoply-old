@@ -136,12 +136,14 @@ int socket_declare(int port, int type)
 {
   struct sockaddr_in srvadr;
   int sockfd;
-  
+  int on = 1;
   if (( sockfd = socket(AF_INET, type, 0)) < 0)
   {
     fprintf(stderr,"Error creating socket.\n");
   return -1;
   }
+  setsockopt(sockfd, SOL_SOCKET,SO_REUSEADDR, (void *) &on, sizeof(on));
+
   memset(&srvadr, '\0', sizeof(srvadr));
   srvadr.sin_family = AF_INET;
   srvadr.sin_addr.s_addr = htonl(INADDR_ANY);

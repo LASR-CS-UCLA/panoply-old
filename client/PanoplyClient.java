@@ -274,7 +274,7 @@ public class PanoplyClient implements EventListener {
       //Thread edthread = new Thread(ed);
       
       //edthread.start();
-      sphere = new Sphere(getProperty("SphereName"));
+      sphere = new Sphere(getProperty("SphereName"),getProperty("NetworkDevice"));
       Thread spherethread = new Thread(sphere);
       spherethread.start();
       dc =  new DiscoveryClient(sphere.getLocalHandle());

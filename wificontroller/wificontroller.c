@@ -1,5 +1,6 @@
 
 
+
 #include "wificontroller.h"
 
 
@@ -33,15 +34,16 @@ int main(int argc, char **argv) {
     printf("error creating command thread\n");
   }
 
-  /* start the pcap fluff */
+
+  
+  /* start the pcap thread */
   if (pthread_create(&pcapThread, NULL, pcapStart, NULL) != 0) {
     printf("error creating pcap thread \n");
   }
 
-
   /* wait for the command stuff to finish */
   pthread_join(commandThread, NULL);
-  pthread_join(pcapThread, NULL);
+
   
   return 0;
 }

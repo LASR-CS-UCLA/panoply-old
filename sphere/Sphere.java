@@ -33,9 +33,19 @@ public class Sphere extends HashMap implements Runnable {
     
     protected Vector []eventListeners = new Vector[SphereEvent.NUM_EVENTS];
 
-    public Sphere(String spherename) {
+    public Sphere(String spherename, String ifc) {
+	iface = ifc;
 	System.out.println("Creating sphere " + spherename);
 	myname = spherename;
+	init();
+	initEventRegistry();
+ 	}
+
+    public Sphere(String spherename) {
+       
+	System.out.println("Creating sphere " + spherename);
+	myname = spherename;
+	init();
 	initEventRegistry();
 	//identify if sphere already exists, and if so, join it
        	//find the Sphere Manager, if one exists
@@ -96,25 +106,33 @@ public class Sphere extends HashMap implements Runnable {
 	
     }
 
-    public void start() { //We need to start all normal sphere functions
-	//SecurityManager sm = new SecurityManager();
-	//sm.start();            //start security manager
-	//if a physical sphere, start beacon
-	if(physical) {
+    public void init() {//call stuff that needs to happen first
 	    try {
 		NetworkInterface nic = NetworkInterface.getByName(iface);
 		Enumeration addresses = nic.getInetAddresses();
 		InetAddress localadd = (InetAddress) addresses.nextElement();
+		System.out.println("Setting up network for sphere " + myname);
 		localnet = new Network(0,myname,3);
 		localnet.setManaged(false);
 		localnet.setWEP(false);
 		localnet.setGateway(localadd);
-		System.out.println("Running Beacon");
-		Thread t = new Thread(new DiscoveryServer(localnet.writeOut(),localadd));
-		t.start();
-
 	    } catch (SocketException se) {se.printStackTrace();}
-	}
+
+    }
+    
+    public void start() { //We need to start all normal sphere functions
+	//SecurityManager sm = new SecurityManager();
+	//sm.start();            //start security manager
+	//if a physical sphere, start beacon
+		if(physical) {
+		    System.out.println("Running Beacon");
+		    
+		    Thread t = new Thread(new DiscoveryServer(localnet.writeOut(),localnet.getGateway()));
+		    t.start();
+		}
+	    
+
+	
 	
 	//identify other local spheres 
 	//attempt to reconnect to past relations
