@@ -1,0 +1,30 @@
+
+
+
+------------------- HOW TO USE THE WIFI CONTROLLER -------------------
+
+  This README details what commands you can send to the wificontroller
+  and what data it will return to you.
+
+  Commands are currently sent as ASCII over UDP port 10011. This will
+  be updated to work over local sockets in the future.
+
+  Command:
+		s
+		Starts the hopper and packet sniffing.
+
+		x
+		Stops the hopper and packet sniffing.
+
+		q
+		Quits. You must be in the stop state before you quit.	
+
+  Thats it for now. Right now it just counts packets recieved but
+  doesn't return anything. Work is being done to have data sent back
+  in chuncks specified by the user. The controller might also support
+  accpeting filters, or do the filtering the QED wants to do.
+
+  charsend.java sends text strings over UDP to the wificontroller
+
+  In the long run, it might be better to switch everything to glib
+  instead of dealing with all hte pthread locking and waiting.
