@@ -41,6 +41,8 @@ extern int clear_to_send;
 extern pthread_mutex_t cmd_pcap_mutex;
 extern pthread_cond_t  cmd_pcap_cond;
 
+extern pthread_mutex_t hop_mutex;
+extern pthread_mutex_t pcap_mutex;
 
 /* pcap stuff */
 void *pcapStart();

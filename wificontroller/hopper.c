@@ -44,18 +44,21 @@
 
 extern int cardType;
 
+
 int do_ioctl( unsigned char *);
 int max = 11;
 int mode = 2;
-
+int chan = 0;
 
 
 void changeChannel(int x) {
-	static int chan = 0;
-	chan = (chan % max) + 1;
-		if (setChannel(chan) < 0) {
-		printf("Error hopping channels\n");
-		} 
+
+  pthread_mutex_lock(&hop_mutex);
+  chan = (chan % max) + 1;
+  if (setChannel(chan) < 0) {
+    printf("Error hopping channels\n");
+  } 
+  pthread_mutex_unlock(&hop_mutex);
 }
 
 
@@ -153,6 +156,7 @@ int resetMAC() {
   
    int result = 0;
    int fd;
+   int i;
    struct iwreq ireq;  //for Orinoco
    int *ptr;
    struct itimerval tval;
@@ -181,8 +185,16 @@ int resetMAC() {
       ptr[0] = 0;
       ptr[1] = 0;
       strcpy(ireq.ifr_ifrn.ifrn_name, dev);
-      result = ioctl( fd, SIOCIWFIRSTPRIV + 0x8, &ireq);
-      result = ioctl( fd, SIOCIWFIRSTPRIV + 0x1, &ireq);
+     
+      for(i = 0; i<1000; i++) {
+	result = ioctl( fd, SIOCIWFIRSTPRIV + 0x8, &ireq);
+	if(result != -1 && i>20) break;
+      }
+
+      for(i = 0; i<1000; i++) {
+	result = ioctl( fd, SIOCIWFIRSTPRIV + 0x1, &ireq);
+	if(result != -1 && i>20) break;
+      }
       close(fd);
      
      //char cmd[80];

@@ -14,7 +14,7 @@
 #define LISTENERPORT 2011
 
 /* pcap vars */
-pcap_t *pcap_handle = NULL;
+
 char pcap_filter_s[] = "";
 
 extern int newsockfd;
@@ -22,10 +22,11 @@ extern int newsockfd;
 int state = 0; // 0 = not running, 1 = running
 static char localhost[] = "127.0.0.1";
 struct sockaddr_in localaddr;
+pthread_mutex_t pcap_mutex = PTHREAD_MUTEX_INITIALIZER;
 
 char *getTaggedParam(char *, int, int);
 void printMac(unsigned char *, char *);
-
+void *pcapCleanup(void *);
 /**
  * This is the pcap control loop
  */
@@ -62,11 +63,14 @@ void *pcapStart() {
     
     else if(stop_pcap == 1 && state == 1) {
       printf("Got pcap stop! Attempting to stop!\n");
-      pcap_close(pcap_handle);
+
+      //pcap_close(pcap_handle);
+
       stop_pcap = 0;
       state = 0;      
-      pthread_join(pcapLoopThread, NULL);
-      printf("joined pcapLoopThread\n");
+      pthread_cancel(pcapLoopThread);
+      //      pthread_join(pcapLoopThread, NULL);
+      printf("canceled pcapLoopThread\n");
       stopped_pcap = 1;
     }
 
@@ -74,7 +78,9 @@ void *pcapStart() {
       printf("Got pcap quit! Attempting to shutdown\n");
       pthread_mutex_unlock(&cmd_pcap_mutex);
       quit_pcap = 0;
-      pcap_close(pcap_handle);
+
+      //pcap_close(pcap_handle);
+
       pthread_exit(NULL);
     }
 
@@ -89,10 +95,17 @@ void *pcapStart() {
 }
 
 
+void *pcapCleanup(void *handle) {
+  pcap_close((pcap_t *) handle);
+  pthread_mutex_unlock(&pcap_mutex);
+
+}
+
 void * pcapDoLoop() {
 
   char pcap_errbuf[PCAP_ERRBUF_SIZE]; /* device and error string */
   char cmd[200];
+  pcap_t *pcap_handle = NULL;
   struct bpf_program pcap_filter;     /* The compiled filter expression */
   bpf_u_int32 mask;                   /* The netmask of our sniff device */
   bpf_u_int32 net;                    /* The IP of our sniffing device */
@@ -100,7 +113,9 @@ void * pcapDoLoop() {
   printf("pcap do loop beginning\n");
   
 
+  pthread_mutex_lock(&pcap_mutex);
 
+  
   sprintf(cmd,"/sbin/ifconfig %s 0.0.0.0 up",dev);
   system(cmd);
   usleep(1000);
@@ -123,7 +138,8 @@ void * pcapDoLoop() {
   printf("pcapDoLoop: attempting to open device %s\n",dev);
   
   pcap_handle = pcap_open_live(dev, BUFSIZE, 1, 0, pcap_errbuf);
-
+  pthread_cleanup_push(pcapCleanup,(void *) pcap_handle);
+  
   if (pcap_handle == NULL) {
     printf("pcap error opening device:\n %s\n", pcap_errbuf);
     exit(1);
@@ -139,26 +155,25 @@ void * pcapDoLoop() {
   
   printf("pcapDoLoop: compiled pcap rule\n");
   /* set filter */
+
   if (pcap_setfilter(pcap_handle, &pcap_filter) == -1) {
     printf("pcap error setting filter\n %s\n:", pcap_geterr(pcap_handle));
     exit(1);
   }
+
   printf("pcapDoLoop: set pcap filter, calling pcap_loop\n");
 
-  /* !!!!!LEFT OFF HERE!!!!! */
-  pcap_loop(pcap_handle, -1, got_packet, NULL);
+  pcap_loop(pcap_handle,-1, got_packet, NULL);
 
   printf("pcapDoLoop: closing handle\n");
-
+    
   pcap_close(pcap_handle);
+  pthread_mutex_unlock(&pcap_mutex);
 
-  pthread_exit(NULL);
-
+  pthread_exit(NULL); 
 }
 
 
-
-/* testing stuff... remove later */
 int pcounter = 0;
 
 
@@ -228,32 +243,37 @@ void got_packet(unsigned char *args,
     free(essid);
   }
   else if(frameType == 0x20) {//802.11 data frame
-
     for(i=0;i<BUFSIZE-2;i++) {
+
       if((packet[i] == 'Q') && (packet[i+1]=='E') && (packet[i+2]=='D')) {
 	i +=3; //skip QED header
-	for(j=i;j<BUFSIZE-4;j++) {
-	  if((packet[j]=='<') && (packet[j+1]=='/') && (packet[j+2]=='n') && (packet[j+3]=='e')) {foundnd = 1;}
+	for(j=i;j<BUFSIZE-2;j++) {
+	  if((packet[j]=='"') && (packet[j+1]=='>')) {foundnd = 1; j+=2;}
 	  if(foundnd) {
+	    
 	    networkdesc = malloc(j-i+3);
 	    strncpy(networkdesc,(packet+i),j-i);
 	    networkdesc[j-i+1] = '\n';
 	    fflush(stdout);
 	    bytes = j-i+3;
 	    //send the data, if there's an error, reset the outbound socket
-	    if(newsockfd !=0 && clear_to_send == 1) write(newsockfd,networkdesc,bytes);
+	    if(newsockfd !=0 && clear_to_send == 1) { 
+	      write(newsockfd,networkdesc,bytes);
+	      
+	      //printf("Sent QED network desc.\n");
+	    }
+	    
 	    free(networkdesc);
 	    break;
 	    
-	  }
-	}
+	  } //we found a full beacon (if)
+	} //find end of QED beacon  (for)
 	
-	break;
-      }
-    }
-  }
-
-} 
+	break; //break through outer for loop
+      } //is QED packet (if)
+    } // walk through packet (for)
+  } //data frame
+}
 
 char *getTaggedParam(char *frame, int offset, int param) {  
   int id, length;
@@ -268,8 +288,8 @@ char *getTaggedParam(char *frame, int offset, int param) {
     retval[length+1] = '\0';
     return retval;
   }
-
- } 
+  
+} 
 
 
 void printMac(unsigned char *addr, char *name) {
@@ -279,3 +299,5 @@ void printMac(unsigned char *addr, char *name) {
     printf("%x:",addr[i]);
 
 }
+
+

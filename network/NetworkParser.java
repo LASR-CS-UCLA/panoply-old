@@ -71,10 +71,10 @@ public class NetworkParser
 		}
 		else { 
 		    byte b[] = token.getBytes();
-		    //System.out.println("Unmatched token: ");
-		    //for(int i = 0; i<b.length; i++)
-		    //System.out.print(i + ":");
-		    //System.out.print("\n");
+		    System.out.println("Unmatched token: ");
+		    for(int i = 0; i<b.length; i++)
+		    System.out.print(i + ":");
+		    System.out.print("\n");
 		    network.touch();
 		    return network;
 		}

@@ -35,7 +35,7 @@ int stopped_hop = 0;
 pthread_mutex_t stop_hop_mutex = PTHREAD_MUTEX_INITIALIZER;
 pthread_cond_t stop_hop_cond = PTHREAD_COND_INITIALIZER;
 
-
+pthread_mutex_t hop_mutex = PTHREAD_MUTEX_INITIALIZER;
 
 
 
@@ -131,6 +131,7 @@ void commandLoop(int sockfd) {
         printf("Error creating hopper thread\n");
       }
 
+      usleep(5000);
       if (pthread_mutex_lock(&cmd_pcap_mutex) != 0) {
         printf("Error locking command pcap mutext\n");
         exit(1);
@@ -147,7 +148,8 @@ void commandLoop(int sockfd) {
 
 
       //stop
-      sleep(2);
+      /*
+	sleep(2);
       if (pthread_mutex_lock(&stop_hop_mutex) != 0) {
         printf("Error locking on stophop\n");
         exit(1);
@@ -175,15 +177,16 @@ void commandLoop(int sockfd) {
 
 
       sleep(2);
-      
+      */
       //start again
-      
+      /*
       stopped_hop = stopped_pcap = 0;
       
       if (pthread_create(&hopperThread, NULL, hop, NULL) != 0) {
         printf("Error creating hopper thread\n");
       }
 
+      usleep(20000);
       if (pthread_mutex_lock(&cmd_pcap_mutex) != 0) {
         printf("Error locking command pcap mutext\n");
         exit(1);
@@ -197,7 +200,7 @@ void commandLoop(int sockfd) {
         printf("Error unlocking start command mutext\n");
         exit(1);
       }   
-
+	*/
       clear_to_send = 1;
 
       break;
@@ -424,7 +427,7 @@ void configureCard(char *device, char *args) {
 
   ireq.u.essid.flags = 1;
   
-  for(j = 0;j<10000;j++) { //don't loop forever
+  for(j = 0;j<500;j++) { //don't loop forever
     result = ioctl(fd, SIOCSIWESSID, &ireq);
     if(result!=-1) break;
     usleep(2000);

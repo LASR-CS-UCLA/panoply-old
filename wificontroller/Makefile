@@ -3,7 +3,7 @@
 # Makefile for the src directory
 #
 
-CC = gcc -g -ggdb
+CC = gcc -g -ggdb  -pthread
 SOURCES = $(wildcard *.c)
 OBJS = $(subst .c,.o,$(SOURCES))
 
@@ -11,7 +11,7 @@ OBJS = $(subst .c,.o,$(SOURCES))
 INCLUDES =  -I/usr/local/include
 LIBS = -L/usr/local/lib -lpcap  -lpthread 
 
-CFLAGS = -Wall -O3  #-ggdb -g3 # -DDEBUG #-Weffc++
+CFLAGS = -Wall  #-ggdb -g3 # -DDEBUG #-Weffc++
 
 VERSION = 0.0000001
 

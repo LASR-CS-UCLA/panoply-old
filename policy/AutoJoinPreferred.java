@@ -85,7 +85,8 @@ public class AutoJoinPreferred extends Policy {
 		}
 	    }
 	if(time - begin > window && min >-1) {
-	    System.out.println("Found preferred network : " + (String) (preferred.elementAt(min)));
+	    //System.out.println("Found preferred network : " + (String) (preferred.elementAt(min)));
+	    min = -1;
 	    return net;
 	}
 	return -1;
