@@ -6,7 +6,8 @@
  ******************************************************/
 
 #include "wificontroller.h"
-
+#include <linux/wireless.h>
+#include <sys/ioctl.h>
 /**
  * Sets up the listening UDP port to accept the commands and starts
  * the command loop.
@@ -16,6 +17,8 @@
 int commandPort = 10011;
 int newsockfd = 0;
 char localhost[] = "127.0.0.1";
+
+void configureCard(char *device, char *args);
 
 /* for pcap control */
 int start_pcap = 0; 
@@ -216,17 +219,16 @@ void commandLoop(int sockfd) {
       
 
       while(!stopped_hop && !stopped_pcap) pthread_yield();
-      sleep(2);
+      //sleep(2);
       
-      memset(args,0,1024);
-
-      memcpy(args,command+1,i-1);
-
+      /*
       memset(cmd,0,1024);
       sprintf(cmd,"/sbin/iwconfig %s %s",dev,args); 
-      
       system(cmd);
-
+      */
+      
+      configureCard(dev,command);
+      
       memset(cmd,0,1024);
       sprintf(cmd,"/sbin/dhclient %s",dev); 
       system(cmd);
@@ -279,6 +281,75 @@ void commandLoop(int sockfd) {
   
   
   
+}
+
+void configureCard(char *device, char *args) {
+  int result = 0;
+  static int fd = -1;
+  struct iwreq ireq;
+  int *ptr;
+  int i,j=0;
+  char *essid;
+  int channel;
+  int mode;
+  
+  
+  if(fd == -1) {
+    fd = socket(AF_INET, SOCK_STREAM, 0);
+    if (fd == -1)
+      return;
+  }
+  
+  //Parse essid
+  if(args[1] != 'e') {printf("No essid %c.\n",args[1]); return;}
+  for(i=3;i<1024;i++) {
+    if(args[i]==',') {i--; break;}
+  }
+  
+  printf("Found essid of length %d.\n",i-2);
+  essid = malloc(sizeof(char)*(i-1));
+  strncpy(essid,args+3,i-2);
+  essid[i-2] = '\0';
+  printf("essid: %s\n",essid);
+  
+  if(args[++i]!=',') return;
+  if(args[++i]!='m') return;
+  if(args[++i]!=',') return;
+
+  mode = args[++i];
+  mode = mode - '0';
+  printf("mode: %d\n",mode);
+  if(mode == 1) {
+    if(args[++i]!=',') return;
+    if(args[++i]!='c') return; 
+    channel = args[++i]; 
+    printf("channel: %d\n",channel);
+  }
+  
+  strcpy(ireq.ifr_ifrn.ifrn_name, device);
+  ireq.u.essid.pointer = (caddr_t) essid;
+  
+  ireq.u.essid.length = strlen(essid);
+  if(ireq.u.essid.length>IW_ESSID_MAX_SIZE) return;
+
+  ireq.u.essid.flags = 1;
+
+
+  for(j = 0;j<100;j++) { //don't loop forever
+    result = ioctl(fd, SIOCSIWESSID, &ireq);
+    if(result!=-1) break;
+  }
+
+
+  if(!mode)
+    ireq.u.mode = IW_MODE_INFRA;
+  else
+    ireq.u.mode = IW_MODE_ADHOC;
+  
+  
+  result = ioctl(fd, SIOCSIWMODE, &ireq);
+  printf("setting mode: %d\n",result);
+  free(essid);
 }
 
 

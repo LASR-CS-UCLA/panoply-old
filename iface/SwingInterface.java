@@ -69,6 +69,7 @@ public class SwingInterface extends Interface {
 	      public void mouseClicked(MouseEvent e) {
 		  synchronized(sphereMgr) {    
 		      if (e.getClickCount() == 2) {
+			  System.out.println("Got 2x click.");
 			  int index = sphereList.locationToIndex(e.getPoint());
 			  PanoplyClient.dc.join((SphereHandle) sphereMgr.getLocalSpheres().elementAt(index));
 		      }

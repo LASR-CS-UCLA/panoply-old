@@ -157,21 +157,21 @@ int resetMAC() {
    int *ptr;
    struct itimerval tval;
 
-  struct timeval interval = {0, 20000000};
+   struct timeval interval = {0, 20000000};
 
 
-  //this sets up the kchannel scanning stuff
+  //reset channel scanning to a long delay--we'll be gone by then
 
-  signal(SIGALRM, changeChannel);
-  tval.it_interval = interval;
-  tval.it_value = interval;
-  setitimer(ITIMER_REAL, &tval, NULL);
+   signal(SIGALRM, changeChannel);
+   tval.it_interval = interval;
+   tval.it_value = interval;
+   setitimer(ITIMER_REAL, &tval, NULL);
 
    if (cardType == ORINOCO) {  //assumes patched pcmcia-cs-3.1.31 and using orinoco_cs
 
     /* get a socket */
 
-     /*
+     
       fd = socket(AF_INET, SOCK_STREAM, 0);
 
       if ( fd == -1 ) {
@@ -182,19 +182,20 @@ int resetMAC() {
       ptr[1] = 0;
       strcpy(ireq.ifr_ifrn.ifrn_name, dev);
       result = ioctl( fd, SIOCIWFIRSTPRIV + 0x8, &ireq);
+      result = ioctl( fd, SIOCIWFIRSTPRIV + 0x1, &ireq);
       close(fd);
-     */
-      char cmd[80];
+     
+     //char cmd[80];
       /*
-      sprintf(cmd, "/sbin/iwpriv %s monitor 0 0 > /dev/null",dev);
-      result = system(cmd);
-      sprintf(cmd, "/sbin/iwpriv %s card_reset > /dev/null",dev);
-      result = system(cmd);
+      //sprintf(cmd, "/sbin/iwpriv %s monitor 0 0 > /dev/null",dev);
+      //result = system(cmd);
+      //sprintf(cmd, "/sbin/iwpriv %s card_reset > /dev/null",dev);
+      //result = system(cmd);
       */
-      sprintf(cmd, "/sbin/cardctl eject > /dev/null");
-      result = system(cmd);
-      sprintf(cmd, "/sbin/cardctl insert > /dev/null");
-      result = system(cmd);
+      //sprintf(cmd, "/sbin/cardctl eject > /dev/null");
+      //result = system(cmd);
+      //sprintf(cmd, "/sbin/cardctl insert > /dev/null");
+      //result = system(cmd);
       //      sprintf(cmd, "/sbin/ifconfig %s 192.168.1.1 up > /dev/null",dev);
       //      result = system(cmd);
    }
@@ -276,12 +277,11 @@ void *hop() {
   printf("Starting hopper!\n");
 
   //this sets up the kchannel scanning stuff
-
+  
   signal(SIGALRM, changeChannel);
   tval.it_interval = interval;
   tval.it_value = interval;
   setitimer(ITIMER_REAL, &tval, NULL);
-
   for ( ; ; ) {
     /* do the wait cond thing */
     if (pthread_mutex_lock(&stop_hop_mutex) != 0) {

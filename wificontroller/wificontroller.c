@@ -42,6 +42,7 @@ int main(int argc, char **argv) {
   }
 
   /* wait for the command stuff to finish */
+
   pthread_join(commandThread, NULL);
 
   

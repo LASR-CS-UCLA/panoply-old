@@ -32,6 +32,7 @@ void printMac(unsigned char *, char *);
  */
 
 void *pcapStart() {
+
   pthread_t pcapLoopThread;
   
 
@@ -92,37 +93,54 @@ void *pcapStart() {
 void * pcapDoLoop() {
 
   char pcap_errbuf[PCAP_ERRBUF_SIZE]; /* device and error string */
+  char cmd[200];
   struct bpf_program pcap_filter;     /* The compiled filter expression */
   bpf_u_int32 mask;                   /* The netmask of our sniff device */
   bpf_u_int32 net;                    /* The IP of our sniffing device */
-
+  
+  printf("pcap do loop beginning\n");
+  
+  sprintf(cmd,"/sbin/ifconfig %s 192.168.150.150 up",dev);
+  system(cmd);
+  
   /* get the netmask */
   if (pcap_lookupnet(dev, &net, &mask, pcap_errbuf) == -1) {
     printf("pcap error lookingup netmaks:\n %s\n", pcap_errbuf);
     exit(1);
   }
 
+  printf("pcapDoLoop: got netmask\n");
+
   /* open the pcap handler, dev, BUFSIZE, promisc, timout, errbuf */
+
   pcap_handle = pcap_open_live(dev, BUFSIZE, 1, 0, pcap_errbuf);
+
   if (pcap_handle == NULL) {
     printf("pcap error opening device:\n %s\n", pcap_errbuf);
     exit(1);
   }
-
+  
+  
+  printf("pcapDoLoop: opened pcap handler\n");
   /* compile */
   if (pcap_compile(pcap_handle, &pcap_filter, pcap_filter_s, 0, net) == -1) {
     printf("pcap error compipling filter\n %s\n:", pcap_geterr(pcap_handle));
     exit(1);
   }
   
+  printf("pcapDoLoop: compiled pcap rule\n");
   /* set filter */
   if (pcap_setfilter(pcap_handle, &pcap_filter) == -1) {
     printf("pcap error setting filter\n %s\n:", pcap_geterr(pcap_handle));
     exit(1);
   }
+  printf("pcapDoLoop: set pcap filter, calling pcap_loop\n");
 
   /* !!!!!LEFT OFF HERE!!!!! */
   pcap_loop(pcap_handle, -1, got_packet, NULL);
+
+  printf("pcapDoLoop: closing handle\n");
+
   pcap_close(pcap_handle);
 
   pthread_exit(NULL);

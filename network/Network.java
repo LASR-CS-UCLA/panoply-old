@@ -180,9 +180,10 @@ public class Network implements Serializable {
     public String joinArgs() {
 
 	StringBuffer sb = new StringBuffer();
-	sb.append("essid \"");
+	sb.append("e,");
 	sb.append(networkname);
-	sb.append("\" mode managed ");
+	sb.append(",m,");
+	sb.append(0);
 	//sb.append(networkMode());
 	//if(managed) return new String(sb);
 	//else sb.append(" channel " + channel);
