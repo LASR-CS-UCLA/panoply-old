@@ -16,6 +16,7 @@ public class Network implements Serializable {
     int port = 0;//port used to access Sphere
 
     String networkname = null;
+    String networkdesc = null;
     boolean managed = false;
     boolean wep = false;
     boolean answersdhcp = false;
