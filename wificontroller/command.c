@@ -576,15 +576,14 @@ void configureCard(char *device, char *args) {
   }
  
 
-if(setwepkey) {
 
-  if(!strcasecmp(wepkey,"off")) {
+if(!setwepkey) {
     printf("WEP is off.");
     ireq.u.encoding.pointer = 0;
     ireq.u.encoding.length = 0;
     ireq.u.encoding.flags = IW_ENCODE_DISABLED;
   }
-  else {
+if(setwepkey) {
     ireq.u.encoding.pointer = (caddr_t) wepkey;
     ireq.u.encoding.length = strlen(wepkey);
     
@@ -599,7 +598,7 @@ if(setwepkey) {
       usleep(2000);
     }
     printf("set wepkey result: %d %d\n",result,j);
-  }
+  
  
  
   if(setmode) {
