@@ -77,10 +77,7 @@ public class NetworkUtils {
     public static boolean hasDefaultGateway(String dev) {
 	File fp = new File("/proc/net/route");
 	Vector routes = null;
-        int except = 1;
-	do {
 	    try {
-		if(except==0) Thread.sleep(500);
 		FileInputStream fis = new FileInputStream(fp);
 		BufferedReader br = new BufferedReader(new InputStreamReader(fis));
 		routes = new Vector();
@@ -91,9 +88,12 @@ public class NetworkUtils {
 	    } catch (Exception e) {
 
 		System.err.println("NetworkUtils: Error reading /proc/net/route --retrying"); 
+		try {
+		Thread.sleep(500);
+		} catch (InterruptedException ie) {//do nothing 
+		}
 		return hasDefaultGateway(dev);
 	    }
-	} while (except == 0);
 	
 	Enumeration routeenum = routes.elements();
 	while(routeenum.hasMoreElements()) {

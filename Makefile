@@ -3,6 +3,7 @@ SUBDIRS = sphere \
           discovery \
 	  client \
       	  iface  \
+	  log   \
           util    \
           policy \
           wificontroller \

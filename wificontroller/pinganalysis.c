@@ -91,7 +91,8 @@ void *pingAnalysis(void *cmd) {
   u_char *packet;
   char hnamebuf[MAXHOSTNAMELEN];
   
-  pthread_mutex_lock(&ping_mutex); //lock down the ping mutex
+  pthread_mutex_lock(&hop_mutex); //lock down the hop mutex so hopper
+                                  //doesn't interfere
   pthread_cleanup_push(pingCleanup,NULL);
   icmp_sock = socket(AF_INET, SOCK_RAW, IPPROTO_ICMP);
   socket_errno = errno;
@@ -233,7 +234,8 @@ void *pingAnalysis(void *cmd) {
 }
 
 void pingCleanup() {
-  pthread_mutex_unlock(&ping_mutex);
+  pthread_mutex_unlock(&hop_mutex); //unlock the hop mutex so 
+                                    //hopper can go as needed
 }
 
 void checkAndStopPing() {

@@ -55,6 +55,7 @@ void changeChannel(int x) {
 
   pthread_mutex_lock(&hop_mutex);
   chan = (chan % max) + 1;
+  if(chan == max) resetMonitor();
   if (setChannel(chan) < 0) {
     printf("Error hopping channels\n");
   } 

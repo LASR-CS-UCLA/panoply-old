@@ -18,12 +18,7 @@ import panoply.sphere.*;
  */
 public class DiscoveryClient extends EventObject implements Runnable, SphereListener {
     
-    // -1 := listen indefinitly
-    private int PACKET_COUNT = -1;
-    private static final String FILTER = " ";
     private Vector listeners;
-    private Vector connectedNetworks;
-
     private SphereManager sphereMgr; //manages the collection of spheres
     private SphereHandle localSphereHandle; //the local sphere handle
     private Sphere localSphere;
@@ -50,7 +45,6 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 	localSphere = local;
 	localSphereHandle = localSphere.getLocalHandle();
 	sphereMgr = new SphereManager();
-	connectedNetworks = new Vector();
 	listeners = new Vector();
 	localSphere.registerListener(SphereEvent.DISCOVERY_EVENT, SphereEvent.EVERY, localSphereHandle, new SphereEventListener() {
 		public void eventReceived(Sphere receiver, SphereHandle lh, SphereEvent event) {
@@ -70,9 +64,6 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
     public void close() {
 	if(die==false) {
 	    die=true;
-	    //pc.close();
-	    //sn.close();
-	    //wl.setMonitor(false);
 	}
     }
     
@@ -109,8 +100,7 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
     }
     
     /**
-   * Part of the Runnable interface. This will setup and start the
-   * Discovery client listening for packets specified by FILTER.
+   * Part of the Runnable interface.
    */
     public void run() {
 	die = false;
@@ -204,8 +194,12 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 		
 		//System.out.println("Checking for network join.");
 		if(!die && !stop && !joined && !join) {
-		    nis.skip(nis.available());
-		    //System.out.println("Writing start to the wificontroller.");
+		    nis.skip(nis.available()); //flush input buffer
+		    
+		    //TODO: 
+		    //we need to stop the ping *before* we clean out the buffer
+		    //-Kevin
+		    
 		    sock.getOutputStream().write("s".getBytes());
 		    sock.getOutputStream().flush();
 		    started = true;

@@ -60,6 +60,10 @@ public class Network implements Serializable {
 	return timeseen;
     }
    
+    public String getMAC() {
+	return macaddr;
+     } 
+ 
     public InetAddress getGateway() {
 	return gateway;
     }
@@ -145,7 +149,7 @@ public class Network implements Serializable {
     static public Network readIn(String netdesc) {
 	NetworkParser np = new NetworkParser(netdesc);
 	Network newnet = np.parse();
-		
+	if(newnet.networkname == null) return null;
 	return newnet;
     }
     
