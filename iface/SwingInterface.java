@@ -70,8 +70,8 @@ public class SwingInterface extends Interface {
 		  synchronized(sphereMgr) {    
 		      if (e.getClickCount() == 2) {
 			  int index = sphereList.locationToIndex(e.getPoint());
-			  QEDClient.dc.close();
-			  (new WirelessConfig(QEDClient.getProperty("NetworkDevice"))).joinNetwork((Network) sphereMgr.getLocalSpheres().elementAt(index));
+			  PanoplyClient.dc.close();
+			  (new WirelessConfig(PanoplyClient.getProperty("NetworkDevice"))).joinNetwork((Network) sphereMgr.getLocalSpheres().elementAt(index));
 		      }
 			  if(e.getButton() == MouseEvent.BUTTON3)
 			  {
@@ -84,8 +84,10 @@ public class SwingInterface extends Interface {
 				mode[0] = nw.networkMode();
 				channel[0] = nw.networkChannel();
 				try{
+
 				    //				NetworkDHCPProbe ndhcp = new NetworkDHCPProbe(QEDClient.getProperty("NetworkDevice1"),essid,mode,channel,1,3,sphereMgr);
 				    //				ndhcp.start();
+
 				} catch (Exception ex) {ex.printStackTrace();}
 			  }
 		  }
@@ -107,8 +109,8 @@ public class SwingInterface extends Interface {
    private void setupThread(Thread myThread) {
       myThread.setPriority(Thread.MIN_PRIORITY);
 
-      QEDClient.dc.addDiscoveryListener(this);
-      discoveryThread = new Thread(QEDClient.dc);
+      PanoplyClient.dc.addDiscoveryListener(this);
+      discoveryThread = new Thread(PanoplyClient.dc);
       discoveryThread.start();
    }
 
@@ -138,7 +140,7 @@ public class SwingInterface extends Interface {
       setupMainUI();
       try {
 	  while(true) {
-	      out.print("QED-Client> ");
+	      out.print("Panoply-Client> ");
 	      out.flush();
 	      while(!in.ready()) {
 		  Thread.sleep(1000);
@@ -161,12 +163,12 @@ public class SwingInterface extends Interface {
 		  }
 	      }
 	      else if (s.equals("kill discovery")) {
-		  QEDClient.dc.close();
+		  PanoplyClient.dc.close();
 	      }
 
 	      else if (s.equals("start discovery")) {
 		
-		  discoveryThread = new Thread(QEDClient.dc);
+		  discoveryThread = new Thread(PanoplyClient.dc);
 		  discoveryThread.start();
 	      }
 	      
@@ -189,8 +191,10 @@ public class SwingInterface extends Interface {
 			channel[i] = nw.networkChannel();
 		  }
 		  try{
+
 		      //		  NetworkDHCPProbe ndhcp = new NetworkDHCPProbe(QEDClient.getProperty("NetworkDevice1"),essid,mode,channel,locals.size(),1,sphereMgr);
 		      //		  ndhcp.start();
+
 		  } catch (Exception ex) {}
 	      }
 	      else if (s.equals("qdhprobe")) {
@@ -231,12 +235,12 @@ public class SwingInterface extends Interface {
 			    for(int i=0;i<allSeenSpheres.size();i++) 
 				if ( ((Network) allSeenSpheres.elementAt(i)).networkName().equals("panoply")) {
 				    System.out.println("Found and joining panoply network.");
-				    //QEDClient.dc.close();
+				    //PanoplyClient.dc.close();
 				    //discoveryThread.join();
-				    (new WirelessConfig(QEDClient.getProperty("NetworkDevice"))).joinNetwork( (Network) allSeenSpheres.elementAt(i));
+				    (new WirelessConfig(PanoplyClient.getProperty("NetworkDevice"))).joinNetwork( (Network) allSeenSpheres.elementAt(i));
 				    
 
-				    (new WirelessConfig(QEDClient.getProperty("NetworkDevice"))).startIPsec();
+				    (new WirelessConfig(PanoplyClient.getProperty("NetworkDevice"))).startIPsec();
 			        
 				    }*/
 			    

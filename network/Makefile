@@ -12,17 +12,18 @@ PROJECT_DIR = ../
 
 include $(PROJECT_DIR)/Build.in
 
-all:: jni lib
+#all:: jni lib
+all:: lib
 clean::
 	rm ${PROJECT_DIR}/libhwaddr.so 
 
-jni: qed_network_NetworkDHCPProbe.h qed_network_NetworkDHCPQuickProbe.h
+#jni: qed_network_NetworkDHCPProbe.h qed_network_NetworkDHCPQuickProbe.h
 
-qed_network_NetworkDHCPQuickProbe.h :
-	$(JNI) $(JNIFLAGS) qed.network.NetworkDHCPQuickProbe
+#qed_network_NetworkDHCPQuickProbe.h :
+#	$(JNI) $(JNIFLAGS) qed.network.NetworkDHCPQuickProbe
 
-qed_network_NetworkDHCPProbe.h :
-	$(JNI) $(JNIFLAGS) qed.network.NetworkDHCPProbe
+#qed_network_NetworkDHCPProbe.h :
+#	$(JNI) $(JNIFLAGS) qed.network.NetworkDHCPProbe
 
 lib: ${PROJECT_DIR}/libhwaddr.so
 

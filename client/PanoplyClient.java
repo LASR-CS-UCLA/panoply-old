@@ -14,11 +14,11 @@ import panoply.util.*;
  * Filler class until the QED Client is actually completed.
  */
 
-public class QEDClient implements EventListener {
+public class PanoplyClient implements EventListener {
 
    /** The default name for the properties file. */
     private static final String DEFAULT_PROPERTIES_FILE = 
-	"QED.properties";
+	"Panoply.properties";
 
    /** The list of properties read from the properties file */
     private static Properties props;
@@ -27,7 +27,7 @@ public class QEDClient implements EventListener {
     private Interface clientinterface;
     
     public static DiscoveryClient dc; 
-    public static QEDClient qc;
+    public static PanoplyClient qc;
     public static String startTime;
     public static String dhcpTime;
     public static String ipsecTime;
@@ -62,8 +62,8 @@ public class QEDClient implements EventListener {
 
   public static void main(String argv[]) throws Exception
   {
-    QEDClient qedc = new QEDClient();
-    QEDClient.qc = qedc;
+    PanoplyClient qedc = new PanoplyClient();
+    PanoplyClient.qc = qedc;
     qedc.go(argv);
     
   }
@@ -263,8 +263,8 @@ public class QEDClient implements EventListener {
       }
 
       
-      System.out.println("Starting EDTarget");
-      QEDClient qedc = new QEDClient();
+      //System.out.println("Starting EDTarget");
+      //PanoplyClient qedc = new PanoplyClient();
       // argv is the platform string. see exam.conf ...
       //      EDTarget ed = new EDTarget(getProperty("Distribution"));
       //ed.addListener(qedc);
@@ -273,8 +273,10 @@ public class QEDClient implements EventListener {
       //edthread.start();
       sphere = new Sphere(getProperty("SphereName"));
       Thread spherethread = new Thread(sphere);
-      sphere.start();
+      spherethread.start();
       dc =  new DiscoveryClient(sphere.getHandle());
+      Thread dcthread = new Thread(dc);
+      dcthread.start();
       //dc.setSphereTimeout(600000);
       
    }
@@ -298,7 +300,6 @@ public class QEDClient implements EventListener {
       if (Debug.on) {
 	  Debug.println("Ready for incoming connections");
       }
-      
       
       Interface.createAndStart();
 

@@ -6,10 +6,7 @@ import java.lang.*;
 import java.net.*;
 import java.util.*;
 
-import net.sourceforge.jpcap.net.*;
-import net.sourceforge.jpcap.capture.*;
-
-import panoply.client.QEDClient;
+import panoply.client.*;
 import panoply.iface.*;
 import panoply.util.*;
 import panoply.network.*;
@@ -36,7 +33,6 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
     
     private DiscoveryMessage disMsg = new DiscoveryMessage();
     
-    public SyncPacketCapture pc;
     public SphereNotifier sn;
     private WirelessConfig wl;
     public Thread ct;
@@ -72,12 +68,7 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 	sn.addListener(this);
 	(new Thread(sn)).start();
 	try {
-	    //Runtime.getRuntime().exec("/home/kfe/qed/wificontroller/wfcontroller.sh");
-	    //Thread.sleep(2000);
-	    
 	    ServerSocket srvsock = new ServerSocket(2011);
-	    
-	    
 	    DatagramSocket ds = new DatagramSocket();
 	    DatagramPacket dp =
 		new DatagramPacket("s".getBytes(), 1, 

@@ -56,8 +56,8 @@ public class CommandLineInterface extends Interface implements EventListener {
 
    private void setupThread(Thread myThread) {
       myThread.setPriority(Thread.MIN_PRIORITY);
-      QEDClient.dc.addDiscoveryListener(this);
-      Thread discoveryThread = new Thread(QEDClient.dc);
+      PanoplyClient.dc.addDiscoveryListener(this);
+      Thread discoveryThread = new Thread(PanoplyClient.dc);
       discoveryThread.start();
    }
 
@@ -66,7 +66,7 @@ public class CommandLineInterface extends Interface implements EventListener {
       setupThread(Thread.currentThread());
       try {
 	  while(true) {
-	      out.print("QED-Client> ");
+	      out.print("Panoply-Client> ");
 	      out.flush();
 	      String s = in.readLine();
 	      if (s.equals("shutdown")) System.exit(0);
@@ -94,7 +94,7 @@ public class CommandLineInterface extends Interface implements EventListener {
                         // currently.
                         //
                         for (int i = 0; i < allSeenSpheres.size(); i++) {
-                            out.println("QEDClient available network: " +                                                                                
+                            out.println("PanoplyClient available network: " +                                                                                
                                                allSeenSpheres.elementAt(i));
                         }
                         //

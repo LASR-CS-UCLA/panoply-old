@@ -3,7 +3,7 @@ SUBDIRS =
 TARGETS = Debug.class \
           Hashlist.class \
 	  PropsLoader.class \
-	  QEDClient.class \
+	  PanoplyClient.class \
 	  StringOps.class \
 
 
