@@ -72,9 +72,17 @@ public class SphereLog {
 	fos.close();
 	} catch (IOException ie) {System.err.println("SphereLog: Error writing out spherelog!"); }
     }
-    
+   
+	public static void dump() {
+	Iterator keys = sphereTable.keySet().iterator();
+	while(keys.hasNext()) {
+	String key = (String) keys.next();
+	int stat[] = (int []) get(key);
+	System.out.println("MAC: " + key + " connected " + stat[0] + " tried " + stat[1]);	
+	}
+} 
     public static void main(String args[]) {
-	SphereLog.flush();
+	SphereLog.dump();
     }
     
 }

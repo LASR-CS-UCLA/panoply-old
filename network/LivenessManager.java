@@ -37,7 +37,7 @@ public class LivenessManager implements Runnable {
     public void run() {
 	byte cbuf[] = null;
 	int sleepinterval = pingpolicy.getSleepInterval();
-	int bytesavailable = 0;
+	int bytesread = 0;
 	try {
 	    InputStream ist = netcon.getInputStream();
 	    System.out.println("Connected to local network.");
@@ -55,30 +55,21 @@ public class LivenessManager implements Runnable {
 	    //start the pinger
 	    netcon.getOutputStream().write(pingcmd.getBytes());
 	    
-	    long t1 = 0, t2 = 0;
 	    cbuf = new byte[1500];
-	    int bytesread = 0;
-	    long diff = 0;
 	    
 	    do {
-		t2 = (new Date()).getTime();
 		bytesread = ist.read(cbuf,0,ist.available());
-		diff = t2-t1;
-		if(t1 != 0) {
-		    if((t2-t1) > 2000 && bytesread == 0)  {
-			System.out.println("LivenessManager: Lost connection to network, attempting to rediscover.");
-			SphereDiscoveryEvent sde = new SphereDiscoveryEvent(3,null);
-			local.deliverEvent(sde,null);
-			die = true;
-			ist = null;
-			netcon = null;
-			return;
-		    }
+		if(!pingpolicy.processPing(cbuf,bytesread)) {
+
+		    System.out.println("LivenessManager: Lost connection to network, attempting to rediscover.");
+		    SphereDiscoveryEvent sde = new SphereDiscoveryEvent(3,null);
+		    local.deliverEvent(sde,null);
+		    ist = null;
+		    netcon = null;
+		    return;
 		}
-		if(bytesread > 0 || t1==0)
-		    t1 = t2;
 		try {
-		Thread.sleep(500);
+		Thread.sleep(sleepinterval);
 		} catch (InterruptedException ie) {};
 	    } while(!die);
 	    ist = null;
