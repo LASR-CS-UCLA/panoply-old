@@ -37,7 +37,7 @@ package panoply.iface;
 import java.util.*;
 
 import panoply.discovery.*;
-
+import panoply.client.*;
 
 /**
  * The Interface class allows an extension module to provide an interface for 
@@ -48,7 +48,7 @@ import panoply.discovery.*;
  * Interface class and over-riding the <code>runInterface</code> method.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 
 public class Interface implements EventListener {
@@ -62,7 +62,7 @@ public class Interface implements EventListener {
     * @return No return value.  May not return.
     */
    public static Interface createAndStart() {
-      String interfaceName = qed.client.QEDClient.getProperty("InterfaceClass");
+      String interfaceName = QEDClient.getProperty("InterfaceClass");
       Interface iface = null;
       if (interfaceName == null) {
          iface = new Interface();

@@ -72,7 +72,7 @@ public class DiscoveryClient extends EventObject implements Runnable, SphereList
 	sn.addListener(this);
 	(new Thread(sn)).start();
 	try {
-	    //	    Runtime.getRuntime().exec("/home/kfe/qed/wificontroller/wfcontroller.sh");
+	    //Runtime.getRuntime().exec("/home/kfe/qed/wificontroller/wfcontroller.sh");
 	    //Thread.sleep(2000);
 	    
 	    ServerSocket srvsock = new ServerSocket(2011);

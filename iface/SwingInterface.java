@@ -84,8 +84,8 @@ public class SwingInterface extends Interface {
 				mode[0] = nw.networkMode();
 				channel[0] = nw.networkChannel();
 				try{
-				NetworkDHCPProbe ndhcp = new NetworkDHCPProbe(QEDClient.getProperty("NetworkDevice1"),essid,mode,channel,1,3,sphereMgr);
-				ndhcp.start();
+				    //				NetworkDHCPProbe ndhcp = new NetworkDHCPProbe(QEDClient.getProperty("NetworkDevice1"),essid,mode,channel,1,3,sphereMgr);
+				    //				ndhcp.start();
 				} catch (Exception ex) {ex.printStackTrace();}
 			  }
 		  }
@@ -189,8 +189,8 @@ public class SwingInterface extends Interface {
 			channel[i] = nw.networkChannel();
 		  }
 		  try{
-		  NetworkDHCPProbe ndhcp = new NetworkDHCPProbe(QEDClient.getProperty("NetworkDevice1"),essid,mode,channel,locals.size(),1,sphereMgr);
-		  ndhcp.start();
+		      //		  NetworkDHCPProbe ndhcp = new NetworkDHCPProbe(QEDClient.getProperty("NetworkDevice1"),essid,mode,channel,locals.size(),1,sphereMgr);
+		      //		  ndhcp.start();
 		  } catch (Exception ex) {}
 	      }
 	      else if (s.equals("qdhprobe")) {
@@ -206,8 +206,8 @@ public class SwingInterface extends Interface {
 			channel[i] = nw.networkChannel();
 		  }
 		  try{
-		  NetworkDHCPQuickProbe ndhcp = new NetworkDHCPQuickProbe(QEDClient.getProperty("NetworkDevice1"),essid,mode,channel,locals.size(),1,sphereMgr);
-		  ndhcp.start();
+		      //		  NetworkDHCPQuickProbe ndhcp = new NetworkDHCPQuickProbe(QEDClient.getProperty("NetworkDevice1"),essid,mode,channel,locals.size(),1,sphereMgr);
+		      //		  ndhcp.start();
 		  } catch (Exception ex) {}
 	      }
 	      
