@@ -319,9 +319,6 @@ void commandLoop(int sockfd) {
       
       configureCard(dev,command);
       
-      memset(cmd,0,1024);
-      sprintf(cmd,"/sbin/dhclient %s",dev); 
-      system(cmd);
       
       break;
       
@@ -377,12 +374,19 @@ void configureCard(char *device, char *args) {
   int result = 0;
   static int fd = -1;
   struct iwreq ireq;
+  struct ifreq ifr;
+  struct sockaddr_in* addr=NULL;
+  struct sockaddr* addrp=NULL;
+
   int *ptr;
   int i,j=0;
   char *essid;
   char *wepkey;
   char *ip;
   char *gw;
+  char *bc;
+  char *nm;
+  char *cmd;
   int channel;
   int mode;
   int setessid = 0;
@@ -390,6 +394,8 @@ void configureCard(char *device, char *args) {
   int setchannel = 0;
   int setmode = 0;
   int setip = 0;
+  int setbc = 0;
+  int setnm = 0;
   int setgw = 0;
 
 
@@ -429,6 +435,7 @@ void configureCard(char *device, char *args) {
       
       i = j+1;
       break; 
+
     case 'w': //WEP key
       i+=2;
       for(j=i;j<1024;j++) {
@@ -465,18 +472,75 @@ void configureCard(char *device, char *args) {
       break;
       
     case 'i': //static IP
+      i+=2;
       for(j=i;j<1024;j++) {
 	if(args[j]==',') {j--; break;}
       }
-      i=j+1;
+      
+      ip = malloc(sizeof(char)*(j-i)+2);
+      strncpy(ip,args+i,j-i+1);
+      ip[j-i+1] = '\0';
+      printf("IP address: %s\n",ip);
+      setip = 1;
+      
+      i = j+1;     
+
       break;
       
-    case 'g': //static gateway
+    case 'n': //netmask 
+      i+=2;
       for(j=i;j<1024;j++) {
 	if(args[j]==',') {j--; break;}
       }
-      i=j+1;
+      
+      nm = malloc(sizeof(char)*(j-i)+2);
+      strncpy(nm,args+i,j-i+1);
+      nm[j-i+1] = '\0';
+      printf("Netmask: %s\n",nm);
+      setnm = 1;
+      
+      i = j+1;     
+
       break;
+      
+
+    case 'b': //Broadcast
+      i+=2;
+      for(j=i;j<1024;j++) {
+	if(args[j]==',') {j--; break;}
+      }
+      
+      bc = malloc(sizeof(char)*(j-i)+2);
+      strncpy(bc,args+i,j-i+1);
+      bc[j-i+1] = '\0';
+      printf("Broadcast address: %s\n",bc);
+      setbc = 1;
+      
+      i = j+1;     
+
+      break;
+      
+
+
+    case 'g': //Gateway
+      i+=2;
+      for(j=i;j<1024;j++) {
+	if(args[j]==',') {j--; break;}
+      }
+      
+      gw = malloc(sizeof(char)*(j-i)+2);
+      strncpy(gw,args+i,j-i+1);
+      gw[j-i+1] = '\0';
+      printf("Gateway: %s\n",gw);
+      setgw = 1;
+      
+      i = j+1;     
+
+      break;
+      
+
+
+
     default: 
       break;
     }
@@ -531,9 +595,80 @@ if(setwepkey) {
     printf("setting mode: %d\n",result);
   }
 
+  if(setip) {
+    memset( &ifr, 0, sizeof( struct ifreq ) );
+    addrp = (struct sockaddr *)&(ifr.ifr_addr);
+    addr= (struct sockaddr_in *)addrp;
+    memset(addr, 0, sizeof( struct sockaddr) );
+    //    addr->sin_len=sizeof(struct sockaddr_in);
+    addr->sin_family=AF_INET;
+    addr->sin_addr.s_addr=inet_addr(ip);
+    strcpy(ifr.ifr_ifrn.ifrn_name, device);
+
+      for(j = 0;j<500;j++) { //don't loop forever
+	result = ioctl(fd, SIOCSIFADDR, &ifr);
+	if(result!=-1) break;
+	usleep(2000);
+      }
+    printf("set IP addr: %d %d\n",result,j);
+  }
+
+  if(setbc) {
+    memset( &ifr, 0, sizeof( struct ifreq ) );
+    addrp = (struct sockaddr *)&(ifr.ifr_addr);
+    addr= (struct sockaddr_in *)addrp;
+    memset(addr, 0, sizeof( struct sockaddr) );
+    //    addr->sin_len=sizeof(struct sockaddr_in);
+    addr->sin_family=AF_INET;
+    addr->sin_addr.s_addr=inet_addr(bc);
+    strcpy(ifr.ifr_ifrn.ifrn_name, device);
+
+      for(j = 0;j<500;j++) { //don't loop forever
+	result = ioctl(fd, SIOCSIFBRDADDR, &ifr);
+	if(result!=-1) break;
+	usleep(2000);
+      }
+    printf("set Broadcast addr: %d %d\n",result,j);
+  }
+
+  if(setnm) {
+    memset( &ifr, 0, sizeof( struct ifreq ) );
+    addrp = (struct sockaddr *)&(ifr.ifr_addr);
+    addr= (struct sockaddr_in *)addrp;
+    memset(addr, 0, sizeof( struct sockaddr) );
+    //    addr->sin_len=sizeof(struct sockaddr_in);
+    addr->sin_family=AF_INET;
+    addr->sin_addr.s_addr=inet_addr(nm);
+    strcpy(ifr.ifr_ifrn.ifrn_name, device);
+
+      for(j = 0;j<500;j++) { //don't loop forever
+	result = ioctl(fd, SIOCSIFNETMASK, &ifr);
+	if(result!=-1) break;
+	usleep(2000);
+      }
+    printf("set Netmask: %d %d\n",result,j);
+  }
+
+  if(setgw) {
+    cmd = malloc(1024);
+    memset(cmd,0,1024);
+    sprintf(cmd,"/sbin/route add default gw %s",gw);
+    system(cmd);
+    free(cmd);
+  }
+    
   
   free(essid);
+  if(!setip) {
+    cmd = malloc(1024);
+    memset(cmd,0,1024);
+    sprintf(cmd,"/sbin/dhclient %s",dev); 
+    system(cmd);
+    free(cmd);
   }
+  return;
+  
+}
 
 
 

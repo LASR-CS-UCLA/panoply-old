@@ -69,7 +69,10 @@ public class NetworkConfig extends HashMap {
 	    if(attr.equals("wep")) { args.append(",w,"); args.append(val); }
 	    else if(attr.equals("ip")) { args.append(",i,"); args.append(val); }
 	    else if(attr.equals("gw")) { args.append(",g,"); args.append(val); }
+	    else if(attr.equals("bc")) { args.append(",b,"); args.append(val); }
+	    else if(attr.equals("nm")) { args.append(",n,"); args.append(val); }
 	    
+
 	}
 	
 	return new String(args);
